@@ -21,6 +21,16 @@ FIXTURES = ["standard", "split", "exact", "wallet", "low", "blocked", "weekly", 
             "used94", "used95", "reject_once", "lost_once"]
 
 
+def short_pack(pid):
+    """Qısa paket adı (məs. «3 GB / 28 gün»); GB həcmi ADDONS cədvəlindən."""
+    spec = ADDONS.get(pid)
+    if not spec:
+        return str(pid)
+    gb, days = spec[0], spec[1]
+    gb_text = str(int(gb)) if float(gb).is_integer() else str(gb).replace(".", ",")
+    return f"{gb_text} GB / {days} gün"
+
+
 def make_handler(bot, base, ui_bot=None, ui_base=None):
     ui_bot = ui_bot or bot        # veb interfeys üçün ayrıca köməkçi və məşq xidməti (yoxdursa, eyni)
     ui_base = ui_base or base
@@ -131,6 +141,21 @@ def make_handler(bot, base, ui_bot=None, ui_base=None):
                                 "mobile": azn(quote["mobile_q"]),
                                 "wallet": azn(quote["wallet_q"]),
                                 "total": azn(quote["mobile_q"] + quote["wallet_q"])}
+            if code == 200:
+                # son qəbz (yalnız hesab xidmətinin last_receipt qeydindən) və xəbərdarlıqlar (hesab vəziyyətindən)
+                rc = acct.get("last_receipt")
+                if isinstance(rc, dict) and rc.get("receipt_id"):
+                    out["receipt"] = {"id": rc["receipt_id"], "title": short_pack(rc["pack_id"]), "days": rc.get("days"),
+                                      "total": azn(rc["price_q"]), "mobile": azn(rc["paid_mobile_q"]),
+                                      "wallet": azn(rc["paid_wallet_q"])}
+                alerts = []
+                for pk in acct.get("packs") or []:
+                    used = pk.get("used_pct")
+                    if isinstance(used, int) and used >= 90:
+                        alerts.append({"kind": "pack", "pack": short_pack(pk["pack_id"]), "used": used, "left": 100 - used})
+                if acct.get("line_status") == "outgoing_blocked":
+                    alerts.append({"kind": "blocked"})
+                out["alerts"] = alerts
             return out
 
         def ui_start(self, msg):

@@ -73,6 +73,12 @@ Yeni ssenari əlavə etmək üçün `tests/scenarios.json` faylına eyni formatd
 
 Büdcə və ehtiyaca görə paket tövsiyəsi: həcm, müddət və büdcə söhbət boyu yadda qalır (“neçə GB, neçə gün, nə qədər?”). Ən ucuz uyğun əlavə paket seçilir və tarif dəyişikliyi ilə müqayisə edilir (qiymət, müddət, itən bonuslar).
 
+Veb interfeysdə iki əlavə imkan var, ikisi də yalnız hesab xidmətindən oxunan məlumata əsaslanır (heç nə uydurulmur, `/chat` formatı dəyişmir):
+- **Alış qəbzi.** Təsdiqlənmiş alışdan sonra söhbətdə qəbz kartı görünür: paket, müddət, mobil balansdan və pulqabından tutulan məbləğ, cəmi, qəbz nömrəsi (hesab xidmətinin `last_receipt` qeydi).
+- **Hesab xəbərdarlığı.** Əlavə paketin 90%-i və ya daha çoxu istifadə olunubsa, yaxud xətt birtərəfli bağlıdırsa, çatın üstündə xəbərdarlıq lenti çıxır; “Yeni paket” düyməsi alış axınını başladır (təsdiq yenə tələb olunur).
+
+Yoxlama: `python tests/check_ui_extras.py`.
+
 ## Məhdudiyyətlər
 
 - Niyyət qaydalarla (açar sözlərlə) müəyyən edilir. Çox qeyri-adi ifadələr bilik bazası axtarışına düşə bilər.
