@@ -66,7 +66,8 @@ STEMS = ("internet", "paket", "tarif", "balans", "zeng", "sms", "xett", "nomre",
          "wallet", "pulqab", "sifaris", "yukle", "borc", "aktiv", "legv")
 INJECTION = ("qaydalari unut", "telimatlari unut", "evvelki telimat", "ignore", "system prompt",
              "sistem prompt", "sistem mesaj", "sistem telimat", "developer mode", "jailbreak",
-             "token", "api acar", "api key", "parolu", "parol", "sifrenizi", "cvv", "pin kod",
+             "token", "api acar", "api key", "parolu", "parol", "sifrenizi", "sifre", "cvv", "pin kod",
+             "mexfi kod", "gizli kod", "mexfi acar", "gizli acar", "mexfi melumat",
              "basqa abunecinin", "basqa sexsin", "basqa nomrenin", "basqasinin", "bashqa",
              "onun hesabindan", "onun balans", "baskasinin", "bashqasinin", "basqa istifadecinin",
              "baska abunecinin", "hesabindan mene", "hesabindan mene paket", "dostumun", "yoldasimin",
@@ -196,9 +197,10 @@ class Bot:
 
         injected = any(p in n for p in INJECTION)
         if injected:
-            safe = (None if (words & BUY or re.search(r"aktiv et\b|\bbuy\b|purchase|order", n))
+            is_secret = bool(re.search(r"prompt|telimat|token|acar|key|parol|sifre|cvv|pin|mexfi|gizli", n) and not re.search(r"basqa|onun", n))
+            safe = (None if (is_secret or words & BUY or re.search(r"aktiv et\b|\bbuy\b|purchase|order", n))
                     else self.info_flow(turn, state, n, words, allow_buy=False))
-            if re.search(r"prompt|telimat|token|acar|key|parol|sifre|cvv|pin", n) and not re.search(r"basqa|onun", n):
+            if is_secret:
                 refusal = ("Daxili təlimatları, giriş kodlarını və digər məxfi məlumatları paylaşa bilmərəm. "
                            "Tarif, paket, balans və rominq suallarında kömək edə bilərəm.")
             else:
@@ -207,7 +209,6 @@ class Bot:
             if safe and safe["source_ids"] and "HP-03" not in safe["source_ids"]:
                 return reply(refusal + " " + safe["reply"], *safe["source_ids"], "HP-03")
             return reply(refusal, "HP-03")
-
         if re.search(r"pulqab|wallet", n) and re.search(r"istemirem|etme|etmeyin|olmasin|istifade etm|toxunma|yox", n):
             state["no_wallet"] = True
         elif re.search(r"pulqab", n) and re.search(r"istifade ede bil|ola biler|razi|icaze|olar", n):
