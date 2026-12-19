@@ -1,4 +1,4 @@
-"""Azercell köməkçisi. Qərarlar (uyğunluq, büdcə, bölgü, təsdiq) deterministik koddadır.
+﻿"""Azercell köməkçisi. Qərarlar (uyğunluq, büdcə, bölgü, təsdiq) deterministik koddadır.
 
 Hesab vəziyyəti yalnız hesab xidmətindən oxunur. account_token heç bir mətnə, jurnala və
 modelə ötürülmür. Alış yalnız konkret təklifə aydın təsdiqdən sonra, bir dəfə icra olunur.
@@ -180,7 +180,7 @@ class Retriever(Index):
 class Bot:
     def __init__(self, base=BASE):
         self.base = base
-        self.index = Retriever(optional=False)
+        self.index = Retriever(optional=True)
         self.cache = collections.OrderedDict()
         self.sessions = collections.OrderedDict()
         self.locks = collections.defaultdict(threading.RLock)
