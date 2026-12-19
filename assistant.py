@@ -398,6 +398,8 @@ class Bot:
         hard_neg = bool(NEG_RE.search(n)) and "bilmirem" not in words
         neg = (bool(words & NEGATE) or hard_neg) and not ("bilmirem" in words)
         aff = bool(words & AFFIRM) or bool(re.search(r"aktiv et\b|aktiv edin|tesdiq", n))
+        if aff and re.search(r"romin", n) and not re.search(r"tesdiq|\bbeli\b", n):
+            aff = False  # "Rominqi aktiv et" paket alışına razılıq deyil
         buy_words = bool(words & BUY)
         gb = parse_gb(n)
 
@@ -807,7 +809,7 @@ class Bot:
         st = ""
         if a:
             st = ("Hesabınızda rominq hazırda aktivdir. " if a.get("roaming_active")
-                  else "Hesabınızda rominq hazırda söndürülüb, səfərdən əvvəl onu Azercell tətbiqində aktivləşdirin. ")
+                  else "Hesabınızda rominq hazırda söndürülüb. ")
         return reply("Xaricdə rominq lazımdır. " + st +
                      "Səfərdən əvvəl rominqi Azercell tətbiqində aktivləşdirin, ölkədəki tərəfdaş operatorları və tarifləri "
                      "yoxlayın, internet işlətmirsinizsə “Data Roaming”i söndürün. Ölkə qiymətləri məndə "
