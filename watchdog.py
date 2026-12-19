@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent
 LOGS = ROOT / ".watchdog"
 SVC_PORT = int(os.environ.get("SERVICE_PORT", "8765"))
 APP_PORT = int(os.environ.get("PORT", "8080"))
+FAILS_BEFORE_RESTART = 6  # ardıcıl uğursuz yoxlama; ünvan yalnız bundan sonra dəyişdirilir
 URL_RE = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -43,7 +44,7 @@ def port_open(port):
         return s.connect_ex(("127.0.0.1", port)) == 0
 
 
-def http_ok(url, timeout=8):
+def http_ok(url, timeout=15):
     """Server cavab verirsə (4xx də olar) sağdır; 5xx və şəbəkə xətası sağ deyil."""
     try:
         with urllib.request.urlopen(url, timeout=timeout) as r:
@@ -109,7 +110,8 @@ class Tunnel(Managed):
 
 
 def write_team_file(chat_url):
-    p = ROOT / "T04.txt"
+    # Repodakı T04.txt (Fly ünvanı) ilə toqquşmamaq üçün ayrıca fayla yazılır.
+    p = ROOT / "T04.local.txt"
     lines = p.read_text(encoding="utf-8").splitlines() if p.exists() else ["team=T04", "name=UneCore", "build=T04.zip"]
     new, done = [], False
     for ln in lines:
@@ -161,7 +163,13 @@ def main():
                     continue
                 healthy = t.url and http_ok(t.url + ("/healthz" if t is chat_t else "/"))
                 if healthy:
+                    t.fails = 0
                     continue
+                t.fails = getattr(t, "fails", 0) + 1
+                if t.fails < FAILS_BEFORE_RESTART:
+                    log(f"{t.name}: yoxlama uğursuz ({t.fails}/{FAILS_BEFORE_RESTART}), ünvanı qorumaq üçün hələ yenilənmir")
+                    continue
+                t.fails = 0
                 old = t.url
                 t.stop()
                 new = t.start_and_wait()
@@ -173,7 +181,7 @@ def main():
                     log(f"DİQQƏT: {t.name} ünvanı dəyişdi: {old} -> {new}")
                     if t is chat_t:
                         write_team_file(new)
-                        log("T04.txt yeniləndi. Təşkilatçıya YENİ ünvanı bildirin (və T04.txt-ni yenidən göndərin).")
+                        log("T04.local.txt yeniləndi (tunel ünvanı). Təşkilatçıya YENİ ünvanı bildirin.")
                     else:
                         log("Hesab xidməti ünvanı yalnız simulyasiya üçündür, təşkilatçıya bildirmək lazım deyil.")
                     log("=" * 60)

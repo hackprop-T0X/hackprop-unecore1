@@ -1,0 +1,5 @@
+practice.sqlite3
+.watchdog/
+.wd_*.log
+T04.local.txt
+*.zip

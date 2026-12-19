@@ -78,9 +78,52 @@ def make_handler(bot, base):
                     return self.send_error(500)
             if self.path == "/ui/turn":
                 return self.ui_turn(msg)
+            if self.path == "/ui/start":
+                return self.ui_start(msg)
+            if self.path == "/ui/account":
+                return self.ui_account(msg)
             if self.path == "/ui/fixtures":
                 return self.send_json({"fixtures": FIXTURES})
             self.send_error(404)
+
+        def account_view(self, sid):
+            """Hesabın cari vəziyyəti (yalnız hesab xidmətindən oxunur) və gözləyən təklif."""
+            code, rep = request(base + "/practice/report", {"session_id": sid})
+            acct = rep.get("state", {}) if code == 200 else {}
+            quote = (bot.sessions.get(sid) or {}).get("quote")
+            out = {
+                "session_id": sid,
+                "account": {k: acct.get(k) for k in ("tariff", "line_status", "roaming_active", "packs")},
+                "mobile": azn(acct["mobile_q"]) if "mobile_q" in acct else None,
+                "wallet": azn(acct["wallet_q"]) if "wallet_q" in acct else None,
+                "purchases": rep.get("purchases") if code == 200 else None,
+                "quote": None,
+            }
+            if quote:
+                out["quote"] = {"pack_id": quote["pack_id"], "title": pack_text(quote["pack_id"]),
+                                "mobile": azn(quote["mobile_q"]),
+                                "wallet": azn(quote["wallet_q"]),
+                                "total": azn(quote["mobile_q"] + quote["wallet_q"])}
+            return out
+
+        def ui_start(self, msg):
+            """Mesajsız yeni hesab: sessiya açır, köməkçini çağırmır, yalnız hesabı qaytarır."""
+            fx = msg.get("fixture", "standard")
+            code, turn = request(base + "/practice/turn",
+                                 {"fixture": fx if fx in FIXTURES else "standard", "message": "start"})
+            if code != 200 or "session_id" not in turn:
+                return self.send_json({"error": "Hesab xidməti ilə əlaqə qurulmadı (məşq rejimi lazımdır)."}, 502)
+            return self.send_json(self.account_view(turn["session_id"]))
+
+        def ui_account(self, msg):
+            """Hesabın cari vəziyyəti (məsələn, cavab itəndən sonra yeniləmək üçün)."""
+            sid = msg.get("session_id")
+            if not isinstance(sid, str) or not sid or len(sid) > 200:
+                return self.send_error(400)
+            code, _ = request(base + "/practice/report", {"session_id": sid})
+            if code != 200:
+                return self.send_json({"error": "Hesab xidməti ilə əlaqə qurulmadı."}, 502)
+            return self.send_json(self.account_view(sid))
 
         def ui_turn(self, msg):
             text = msg.get("message")
@@ -97,26 +140,9 @@ def make_handler(bot, base):
             if code != 200 or "account_token" not in turn:
                 return self.send_json({"error": "Hesab xidməti ilə əlaqə qurulmadı (məşq rejimi lazımdır)."}, 502)
             result = bot.answer(turn)
-            sid = turn["session_id"]
-            code, rep = request(base + "/practice/report", {"session_id": sid})
-            acct = rep.get("state", {}) if code == 200 else {}
-            quote = (bot.sessions.get(sid) or {}).get("quote")
-            out = {
-                "session_id": sid,
-                "reply": result["reply"],
-                "sources": [{"id": i, **titles.get(i, {"title": "", "text": ""})} for i in result["source_ids"]],
-                "account": {k: acct.get(k) for k in ("tariff", "line_status", "roaming_active", "packs")},
-                "mobile": azn(acct["mobile_q"]) if "mobile_q" in acct else None,
-                "wallet": azn(acct["wallet_q"]) if "wallet_q" in acct else None,
-                "purchases": rep.get("purchases") if code == 200 else None,
-                "quote": None,
-            }
-            if quote:
-                g, d, _ = ADDONS[quote["pack_id"]]
-                out["quote"] = {"pack_id": quote["pack_id"], "title": pack_text(quote["pack_id"]),
-                                "mobile": azn(quote["mobile_q"]),
-                                "wallet": azn(quote["wallet_q"]),
-                                "total": azn(quote["mobile_q"] + quote["wallet_q"])}
+            out = self.account_view(turn["session_id"])
+            out["reply"] = result["reply"]
+            out["sources"] = [{"id": i, **titles.get(i, {"title": "", "text": ""})} for i in result["source_ids"]]
             self.send_json(out)
 
     return H

@@ -1,143 +1,258 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="az">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Azercell köməkçisi</title>
-<style>
-  :root{--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--mute:#5d6b7c;--line:#e2e7ee;--brand:#6a1b9a;--brand2:#8e24aa;--ok:#12805c;--warn:#b45309;--bad:#b42318}
-  *{box-sizing:border-box}
-  body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px}
-  header h1{font-size:18px;margin:0;font-weight:650}
-  header small{opacity:.85}
-  main{display:grid;grid-template-columns:1fr 320px;gap:16px;max-width:1100px;margin:16px auto;padding:0 16px}
-  @media(max-width:860px){main{grid-template-columns:1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
-  #chat{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:460px}
-  #log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-  .msg{max-width:82%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
-  .me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
-  .bot{align-self:flex-start;background:#f1f3f7;border-bottom-left-radius:4px}
-  .src{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
-  .chip{font-size:12px;border:1px solid var(--line);background:#fff;color:var(--brand);padding:2px 8px;border-radius:999px;cursor:pointer}
-  .chip:hover{background:#f3e8fa}
-  .srcbox{margin-top:6px;font-size:13px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-  .quote{align-self:flex-start;width:min(82%,460px);border:2px solid var(--brand);border-radius:14px;padding:12px 14px;background:#fbf5fe}
-  .quote h3{margin:0 0 6px;font-size:15px}
-  .split{display:flex;gap:8px;margin:8px 0}
-  .split div{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
-  .split b{display:block;font-size:17px}
-  .split span{display:block;font-size:12px;color:var(--mute)}
-  .split .wal{border-color:#d6b3e6}
-  .nowallet .wal{opacity:.55}
-  .sum{font-weight:600;margin:4px 0}
-  .row{display:flex;gap:8px;margin-top:8px}
-  button{font:inherit;border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
-  .yes{background:var(--ok);color:#fff}.no{background:#fff;border:1px solid var(--line);color:var(--bad)}
-  form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-  input[type=text]{flex:1;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
-  .send{background:var(--brand);color:#fff}
-  .sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
-  .sugg button{background:#fff;border:1px solid var(--line);color:var(--ink);font-size:13px;padding:5px 10px;border-radius:999px}
-  aside{padding:16px;display:flex;flex-direction:column;gap:12px;align-self:start}
-  aside h2{margin:0;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-  .kv{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:5px 0}
-  .big{font-size:22px;font-weight:650}
-  select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;width:100%}
-  .pill{font-size:12px;padding:2px 8px;border-radius:999px}
-  .on{background:#e6f6f0;color:var(--ok)}.off{background:#fdecea;color:var(--bad)}
-  .note{font-size:12px;color:var(--mute)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#702BAA">
+  <title>Azercell köməkçisi</title>
+  <style>
+    :root{color-scheme:light;--brand:#702BAA;--brand-hover:#4E1E78;--brand-text:var(--brand);--brand-tint:#F3EBFA;--teal:#00C2A8;--paper:#fff;--ink:#24212a;--muted:rgba(36,33,42,.6);--line:rgba(36,33,42,.12);--panel:#fff;--page:#faf9fc;--soft:#f7f5f8;--shadow:0 12px 34px rgba(36,33,42,.06);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--page);font-synthesis:none;text-rendering:optimizeLegibility}
+    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#211b26;--ink:#f5eff9;--muted:rgba(245,239,249,.67);--line:rgba(245,239,249,.13);--panel:#29212f;--page:#1b161f;--soft:#302737;--brand-tint:#3b2d48;--brand-text:#D7B5EE;--shadow:0 12px 34px rgba(0,0,0,.22)}}
+    *{box-sizing:border-box}html,body{min-height:100%;margin:0}body{background:var(--page);color:var(--ink)}button,textarea,select{font:inherit;color:inherit}button:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid rgba(112,43,170,.48);outline-offset:3px}button{cursor:pointer}.shell{min-height:100vh}.topbar{height:74px;padding:0 clamp(18px,4.5vw,64px);display:flex;align-items:center;gap:20px;background:var(--panel);border-bottom:1px solid var(--line)}.wordmark{color:var(--brand-text);font-size:24px;font-weight:780;letter-spacing:-1.5px;text-decoration:none}.wordmark b{color:var(--teal)}.divider{width:1px;height:34px;background:var(--line)}.identity{display:flex;align-items:center;gap:10px}.mark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--brand-tint);color:var(--brand-text)}.name{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}.online{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(0,194,168,.12)}.status{margin-top:2px;color:var(--muted);font-size:12px}.header-right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.languages{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.languages button{padding:4px 0;border:0;background:none;color:inherit}.languages button[aria-pressed=true]{color:var(--brand-text);font-weight:750}.language-note{color:var(--muted);font-size:11px}.page{width:min(1200px,calc(100% - 40px));margin:0 auto;padding:34px 0 22px}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 auto 20px;max-width:780px}.eyebrow{margin:0 0 9px;color:var(--brand-text);font-size:10px;font-weight:750;letter-spacing:1.15px}.eyebrow span{margin-right:5px}h1{margin:0;font-size:clamp(26px,3.5vw,32px);line-height:1.2;letter-spacing:-1px;font-weight:700;text-wrap:balance}.subtitle{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.secure{display:flex;align-items:center;gap:6px;padding-bottom:3px;color:var(--muted);font-size:11px;white-space:nowrap}.secure svg{color:var(--teal)}.workspace{display:grid;grid-template-columns:minmax(0,780px) 280px;justify-content:center;align-items:start;gap:16px}.chat-panel,.account-panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}.chat-panel{position:relative;overflow:hidden}.transcript{height:min(56vh,510px);min-height:370px;overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}.date-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:10px;letter-spacing:1px;font-weight:650}.date-divider:before,.date-divider:after{content:"";height:1px;flex:1;background:var(--line)}.message-row{display:flex;align-items:flex-end;gap:8px;animation:enter .2s ease-out both}.message-row.user{justify-content:flex-end}.avatar{flex:none;display:grid;place-items:center;width:29px;height:29px;margin-bottom:18px;border-radius:9px;background:var(--brand-tint);color:var(--brand-text)}.message-stack{display:flex;flex-direction:column;gap:4px;max-width:min(82%,530px)}.message-row.user .message-stack{align-items:flex-end}.bubble{padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}.bubble.assistant{background:var(--brand-tint);border-bottom-left-radius:4px}.bubble.user{background:var(--brand);color:#fff;border-bottom-right-radius:4px}.bubble a{color:var(--brand-text);text-decoration:underline;text-underline-offset:2px}.bubble.user a{color:#fff}.bubble ul{margin:4px 0;padding-left:20px}.bubble li+li{margin-top:3px}.message-time{padding:0 2px;color:var(--muted);font-size:11px}.sources{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}.source-chip{padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--brand-text);font-size:11px;font-weight:650}.source-panel{margin-top:5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:12px;line-height:1.5}.source-panel strong{display:block;margin-bottom:3px}.quote-card{width:min(100%,460px);padding:12px 13px;border:1px solid var(--brand);border-radius:12px;background:var(--brand-tint);color:var(--ink);animation:enter .2s ease-out both}.quote-card h3{margin:0 0 8px;font-size:14px}.quote-boxes{display:flex;gap:8px;margin-bottom:8px}.quote-box{flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);text-align:center}.quote-box.dim{opacity:.48}.quote-box span{display:block;color:var(--muted);font-size:11px}.quote-box b{display:block;margin-top:3px;font-size:14px}.quote-total{margin:5px 0;font-size:13px;font-weight:700}.quote-note{color:var(--muted);font-size:11px;line-height:1.45}.quote-actions{display:flex;gap:7px;margin-top:9px}.quote-actions button{padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:650}.quote-actions .confirm{border-color:var(--brand-text);background:var(--brand);color:#fff}.quote-card.inactive{animation:none;filter:grayscale(1);opacity:.58}.quote-card.inactive button{cursor:not-allowed}.typing{display:flex;align-items:center;gap:5px;padding:13px 14px;border-radius:12px;background:var(--brand-tint)}.typing i{width:6px;height:6px;border-radius:50%;background:var(--brand);animation:typing 1.1s infinite ease-in-out}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}.error-row{display:flex;align-items:center;gap:8px;margin-left:37px;color:var(--muted);font-size:12px}.error-row button{padding:6px 10px;border:0;border-radius:6px;background:var(--brand-tint);color:var(--brand-text);font-size:11px;font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:1px 0 0 37px}.chip{display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(112,43,170,.2);border-radius:8px;background:var(--brand-tint);color:var(--brand-text);font-size:12px;font-weight:550;transition:transform .15s,border-color .15s}.chip:hover:not(:disabled){transform:translateY(-1px);border-color:var(--brand)}.chip:disabled{opacity:.55;cursor:not-allowed}.composer{position:relative;display:flex;align-items:flex-end;gap:9px;padding:12px 13px 32px;border-top:1px solid var(--line)}.composer textarea{display:block;flex:1;min-height:42px;max-height:120px;resize:none;overflow-y:auto;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);font-size:14px;line-height:1.5;outline:none}.composer textarea:focus{border-color:rgba(112,43,170,.55)}.composer textarea::placeholder{color:var(--muted)}.send{display:grid;place-items:center;flex:none;width:42px;height:42px;border:0;border-radius:10px;background:var(--brand);color:#fff;transition:background .14s,transform .14s}.send:hover:not(:disabled){background:var(--brand-hover)}.send:active:not(:disabled){transform:scale(.95)}.send:disabled{opacity:.48;cursor:not-allowed}.hint{position:absolute;left:27px;bottom:8px;margin:0;color:var(--muted);font-size:11px}.account-panel{padding:13px}.account-heading{margin:0 0 11px;font-size:13px;font-weight:700}.account-grid{display:grid;gap:5px}.account-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12px}.account-item span{color:var(--muted)}.account-item strong{font-size:12px;text-align:right}.account-value.changed{animation:highlight 1.2s ease-out}.account-controls{display:grid;gap:8px;margin-top:13px}.account-controls label{font-size:11px;color:var(--muted)}.account-controls select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:12px}.reset-button{padding:8px 10px;border:1px solid var(--brand);border-radius:8px;background:var(--panel);color:var(--brand-text);font-size:12px;font-weight:700}.account-mobile{display:none}.sandbox-note{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.45}.footer{display:flex;justify-content:space-between;gap:12px;max-width:1076px;margin:0 auto;padding:13px 2px;color:var(--muted);font-size:11px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}@keyframes enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes highlight{0%,100%{background:transparent}25%{background:var(--brand-tint)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+    @media(max-width:760px){.topbar{height:66px;padding:0 14px;gap:12px}.wordmark{font-size:21px}.divider{height:30px}.mark{width:32px;height:32px}.status{font-size:11px}.header-right{gap:2px}.languages{gap:6px;font-size:11px}.language-note{max-width:158px;text-align:right;font-size:10px}.page{width:calc(100% - 20px);padding-top:23px}.intro{margin-bottom:14px}.secure{display:none}.workspace{display:block}.account-desktop{display:none}.transcript{height:calc(100dvh - 300px);min-height:275px;padding:15px 12px;gap:12px}.message-stack{max-width:86%}.bubble{padding:10px 12px;font-size:13px}.chips{margin-left:0}.chip{font-size:11px}.account-mobile{display:block;border-top:1px solid var(--line)}.account-mobile details{padding:0 12px}.account-mobile summary{display:flex;align-items:center;justify-content:space-between;padding:11px 0;font-size:12px;font-weight:700;cursor:pointer;list-style:none}.account-mobile summary::-webkit-details-marker{display:none}.account-mobile summary:after{content:"＋";color:var(--brand)}.account-mobile details[open] summary:after{content:"−"}.account-mobile .account-content{padding:0 0 12px}.account-mobile .account-grid{grid-template-columns:1fr 1fr;column-gap:12px}.account-mobile .account-item{font-size:11px}.account-mobile .account-controls{grid-template-columns:1fr auto;align-items:end}.account-mobile .account-controls>div{min-width:0}.account-mobile .account-controls label{display:block;margin-bottom:4px}.account-mobile .account-controls select{font-size:12px}.account-mobile .reset-button{white-space:nowrap}.composer{padding:10px 10px 30px;gap:7px}.composer textarea{min-height:40px;padding:9px 10px;font-size:16px}.send{width:40px;height:40px}.hint{left:20px;font-size:10px}.footer{font-size:10px}.quote-card{padding:10px}.error-row{margin-left:0;flex-wrap:wrap}}
+  </style>
 </head>
 <body>
-<header>
-  <div><h1>Azercell köməkçisi</h1><small>Tarif, internet paketi, balans və rominq sualları</small></div>
-</header>
-<main>
-  <section class="card" id="chat">
-    <div id="log" aria-live="polite"></div>
-    <div class="sugg" id="sugg"></div>
-    <form id="f" autocomplete="off">
-      <input type="text" id="msg" placeholder="Mesajınızı yazın…" maxlength="500" autofocus>
-      <button class="send" type="submit">Göndər</button>
-    </form>
-  </section>
-  <aside class="card">
-    <h2>Hesabınız (sınaq)</h2>
-    <div><div class="note">Mobil balans</div><div class="big" id="mobile">—</div></div>
-    <div><div class="note">Pulqabı (HackProp Wallet)</div><div class="big" id="wallet">—</div></div>
-    <div class="kv"><span>Tarif</span><b id="tariff">—</b></div>
-    <div class="kv"><span>Xətt</span><span id="line" class="pill">—</span></div>
-    <div class="kv"><span>Rominq</span><span id="roam" class="pill">—</span></div>
-    <div class="kv"><span>Alışlar</span><b id="buys">0</b></div>
-    <div id="packs" class="note"></div>
-    <h2>Yeni söhbət</h2>
-    <select id="fixture"></select>
-    <button class="send" id="reset">Yeni hesabla başla</button>
-    <div class="note">Ödənişlər şərtidir. Real pul tutulmur. Cavabların altındakı kodlara basaraq mənbəyə baxın.</div>
-  </aside>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const azero='0,00 AZN';
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sid=null, busy=false;
-const sugg=["Həftəlik 2 GB neçəyədir?","28 günlük 3 GB əlavə internet al","Mobil balansım nə qədərdir?","Xaricdəyəm, şəbəkəyə qoşula bilmirəm","Ən ucuz 6 GB paket hansıdır?"];
-sugg.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);$('sugg').appendChild(b)});
-fetch('/ui/fixtures',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(d=>{
-  const names={standard:"Standart (15 AZN, pulqabı 0)",split:"Bölünmüş ödəniş (6 + 5 AZN)",exact:"Dəqiq 4 AZN",wallet:"Yalnız pulqabı",low:"Cəmi 3,99 AZN",blocked:"Birtərəfli bağlı xətt",weekly:"Aktiv həftəlik paket",offline:"Rominq söndürülüb",used94:"6 GB paketin 94%-i",used95:"6 GB paketin 95%-i",reject_once:"İlk ödəniş rədd edilir",lost_once:"Cavab itir (503)"};
-  d.fixtures.forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=names[f]||f;$('fixture').appendChild(o)});
-  $('fixture').value='split';
-});
-function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;$('log').appendChild(d);$('log').scrollTop=1e9;return d}
-function addBot(r){
-  const d=add('bot',r.reply);
-  if(r.sources&&r.sources.length){
-    const s=document.createElement('div');s.className='src';
-    r.sources.forEach(x=>{const c=document.createElement('span');c.className='chip';c.textContent=x.id;c.title=x.title;
-      c.onclick=()=>{const old=d.querySelector('.srcbox');if(old)old.remove();const b=document.createElement('div');b.className='srcbox';b.textContent=x.id+' · '+x.title+': '+x.text;d.appendChild(b)};s.appendChild(c)});
-    d.appendChild(s);
-  }
-  if(r.quote){
-    const q=document.createElement('div');q.className='quote';
-    const walletUsed=r.quote.wallet!==azero;
-    q.innerHTML='<h3>Təklif: '+esc(r.quote.title||r.quote.pack_id)+'</h3>'
-      +'<div class="split'+(walletUsed?'':' nowallet')+'"><div class="mob"><span>Mobil:</span><b>'+esc(r.quote.mobile)+'</b></div>'
-      +'<div class="wal"><span>Pulqabı:</span><b>'+esc(r.quote.wallet)+'</b></div></div>'
-      +'<div class="sum">Mobil: '+esc(r.quote.mobile)+', Pulqabı: '+esc(r.quote.wallet)+' · cəmi '+esc(r.quote.total)+'</div>'
-      +'<div class="note">'+(walletUsed?'Pulqabından tutulma yalnız bu alışa aiddir. ':'Pulqabından heç nə tutulmayacaq. ')+'Pul yalnız təsdiqdən sonra tutulur.</div>';
-    const row=document.createElement('div');row.className='row';
-    const y=document.createElement('button');y.className='yes';y.textContent='Təsdiq edirəm';y.onclick=()=>{q.remove();send('Bəli, təsdiq edirəm')};
-    const n=document.createElement('button');n.className='no';n.textContent='İmtina';n.onclick=()=>{q.remove();send('Xeyr, ləğv et')};
-    row.append(y,n);q.appendChild(row);$('log').appendChild(q);$('log').scrollTop=1e9;
-  }
-}
-function panel(r){
-  if(r.mobile)$('mobile').textContent=r.mobile;if(r.wallet)$('wallet').textContent=r.wallet;
-  const a=r.account||{};
-  if(a.tariff)$('tariff').textContent=a.tariff;
-  if(a.line_status){const e=$('line');e.textContent=a.line_status==='active'?'açıq':'birtərəfli bağlı';e.className='pill '+(a.line_status==='active'?'on':'off')}
-  if(a.roaming_active!==undefined){const e=$('roam');e.textContent=a.roaming_active?'aktiv':'bağlı';e.className='pill '+(a.roaming_active?'on':'off')}
-  if(r.purchases!=null)$('buys').textContent=r.purchases;
-  $('packs').textContent=(a.packs&&a.packs.length)?'Əlavə paketlər: '+a.packs.map(p=>p.pack_id+' ('+p.used_pct+'%)').join(', '):'Əlavə paket yoxdur';
-}
-async function send(text){
-  if(busy||!text.trim())return;busy=true;
-  $('sugg').style.display='none';
-  add('me',text);$('msg').value='';
-  const wait=add('bot','…');
-  try{
-    const res=await fetch('/ui/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,session_id:sid,fixture:$('fixture').value})});
-    const r=await res.json();wait.remove();
-    if(!res.ok){add('bot',r.error||'Xəta baş verdi.');}
-    else{sid=r.session_id;addBot(r);panel(r)}
-  }catch(e){wait.remove();add('bot','Bağlantı xətası. Yenidən cəhd edin.')}
-  busy=false;$('msg').focus();
-}
-$('f').onsubmit=e=>{e.preventDefault();send($('msg').value)};
-$('reset').onclick=()=>{sid=null;$('log').innerHTML='';$('sugg').style.display='';['mobile','wallet','tariff','line','roam'].forEach(i=>$(i).textContent='—');$('buys').textContent='0';$('packs').textContent='';add('bot','Salam! Mən Azercell köməkçisiyəm. Tarif, internet paketi, balans və rominq barədə soruşa bilərsiniz.')};
-$('reset').click();
-</script>
+  <main class="shell">
+    <header class="topbar">
+      <a class="wordmark" href="#chat" aria-label="Azercell">azercell<b>.</b></a><div class="divider" aria-hidden="true"></div>
+      <div class="identity"><div class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/></svg></div><div><div class="name"><span class="name-label" data-i18n="assistantName">Köməkçi</span> <span class="online" aria-label="onlayn"></span></div><div class="status" data-i18n="status"></div></div></div>
+      <div class="header-right"><nav class="languages" aria-label="Dil seçimi"><button type="button" data-language="az" aria-pressed="true">AZ</button><span>/</span><button type="button" data-language="ru" aria-pressed="false">RU</button><span>/</span><button type="button" data-language="en" aria-pressed="false">EN</button></nav><div class="language-note" data-i18n="languageNote"></div></div>
+    </header>
+    <div class="page">
+      <div class="intro"><div><p class="eyebrow"><span aria-hidden="true">✳</span><span data-i18n="eyebrow"></span></p><h1 data-i18n="heading"></h1><p class="subtitle" data-i18n="subtitle"></p></div><div class="secure"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="secure"></span></div></div>
+      <div class="workspace">
+        <section class="chat-panel" id="chat" aria-label="Söhbət">
+          <div class="transcript" id="transcript" aria-live="polite" aria-relevant="additions text"><div class="date-divider" data-i18n="today"></div><div id="messages"></div><div id="typing" class="message-row" role="status" aria-label="Typing" hidden><div class="avatar" aria-hidden="true">✳</div><div class="typing"><i></i><i></i><i></i></div></div><div id="error-area" class="error-row" role="alert" hidden><span id="error-text"></span><button type="button" id="retry-button" hidden></button></div><div class="chips" id="chips" aria-label="Quick questions"></div></div>
+          <div class="account-mobile"><details id="account-details"><summary id="account-summary" aria-expanded="false" data-i18n="accountTitle"></summary><div class="account-content" id="account-mobile-content"></div></details></div>
+          <form class="composer" id="form"><label class="sr-only" for="message" data-i18n="inputLabel"></label><textarea id="message" rows="1" maxlength="1000" data-i18n-placeholder="placeholder"></textarea><button class="send" id="send" type="submit" aria-label="Mesajı göndər" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5m-7 7 7-7 7 7"/></svg></button><p class="hint"><span data-i18n="hint"></span></p></form>
+        </section>
+        <aside class="account-panel account-desktop" id="account-desktop"></aside>
+      </div>
+      <footer class="footer"><span data-i18n="footer"></span><span data-i18n="footerRight"></span></footer>
+    </div>
+  </main>
+  <script>
+    const TURN_ENDPOINT = "/ui/turn";
+    const START_ENDPOINT = "/ui/start";
+    const ACCOUNT_ENDPOINT = "/ui/account";
+    const REQUEST_TIMEOUT_MS = 20000;
+
+    const FIXTURES = [
+      ["standard","Standard (15 AZN)"],["split","Split payment (6 + 5 AZN)"],["exact","Exact 4 AZN"],["wallet","Wallet only"],["low","Only 3.99 AZN"],["blocked","Outgoing-blocked line"],["weekly","Active weekly pack"],["offline","Roaming off"],["used94","6 GB pack 94% used"],["used95","6 GB pack 95% used"],["reject_once","First payment rejected"],["lost_once","Reply lost (503)"]
+    ];
+    const AZ_SUGGESTIONS = ["Həftəlik 2 GB neçəyədir?","28 günlük 3 GB əlavə internet al","Mobil balansım nə qədərdir?","Xaricdəyəm, şəbəkəyə qoşula bilmirəm"];
+    const I18N = {
+      az:{title:"Azercell köməkçisi",assistantName:"Köməkçi",languageLabel:"Dil seçimi",chatLabel:"Söhbət",sendLabel:"Mesajı göndər",onlineLabel:"Onlayn",quickQuestions:"Sürətli suallar",status:"Sizə kömək etməyə hazıram",languageNote:"Assistent Azərbaycan dilində cavab verir.",eyebrow:"RƏQƏMSAL DƏSTƏK",heading:"Salam, xoş gəlmisiniz.",subtitle:"Azercell xidmətləri ilə bağlı suallarınızı cavablandıraq.",secure:"Sınaq rejimi",today:"BU GÜN",inputLabel:"Mesajınızı yazın",placeholder:"Mesajınızı yazın…",hint:"Enter ilə göndərin · Shift + Enter yeni sətir",footer:"Test rejimi: ödənişlər simulyasiya olunur, real pul tutulmur.",footerRight:"Azercell müştəri dəstəyi",accountTitle:"Hesabım",balance:"Mobil balans",wallet:"Pulqabı",tariff:"Tarif",line:"Xətt",roaming:"Rominq",purchases:"Alışlar",open:"Açıq",blocked:"Birtərəfli bağlı",on:"Aktiv",off:"Bağlı",fixtureLabel:"Test hesabı",reset:"Yeni hesabla başla",fixtures:["Standart (15 AZN)","Bölünmüş ödəniş (6 + 5 AZN)","Dəqiq 4 AZN","Yalnız pulqabı","Cəmi 3,99 AZN","Birtərəfli bağlı xətt","Aktiv həftəlik paket","Rominq bağlıdır","6 GB paketin 94%-i istifadə olunub","6 GB paketin 95%-i istifadə olunub","İlk ödəniş rədd edilir","Cavab itir (503)"],chips:AZ_SUGGESTIONS,source:"Mənbə",offer:"Təklif",mobile:"Mobil",walletLabel:"Pulqabı",walletNone:"Pulqabından tutulmayacaq",total:"Cəmi",confirmNote:"Pul yalnız təsdiqdən sonra tutulur.",confirm:"Təsdiq et",cancel:"İmtina et",typing:"Köməkçi cavab hazırlayır",errorTimeout:"Cavab çox gecikir.",error502:"Hesab xidmətinə qoşulmaq mümkün olmadı.",errorNetwork:"İnternet bağlantınızı yoxlayın.",errorFile:"Səhifə fayl kimi açılıb və serverə çata bilmir. Onu server ünvanı ilə açın (məsələn http://127.0.0.1:8080/).",errorGeneric:"Cavab almaq mümkün olmadı.",errorFallback:"Sorğunu tamamlamaq mümkün olmadı.",retry:"Təkrar cəhd",confirmFailed:"Təkrar təsdiqləməzdən əvvəl balansınızı yoxlayın.",refreshAccount:"Hesabı yeniləyin",lineOpen:"açıq",lineBlocked:"birtərəfli bağlı",roamingOn:"aktiv",roamingOff:"bağlı"},
+      ru:{title:"Помощник Azercell",assistantName:"Помощник",languageLabel:"Выбор языка",chatLabel:"Чат",sendLabel:"Отправить сообщение",onlineLabel:"В сети",quickQuestions:"Быстрые вопросы",status:"Готов помочь",languageNote:"Ассистент отвечает на азербайджанском.",eyebrow:"ЦИФРОВАЯ ПОДДЕРЖКА",heading:"Здравствуйте, рады вас видеть.",subtitle:"Ответим на вопросы об услугах Azercell.",secure:"Тестовый режим",today:"СЕГОДНЯ",inputLabel:"Введите сообщение",placeholder:"Введите сообщение…",hint:"Enter — отправить · Shift + Enter — новая строка",footer:"Тестовый режим: платежи симулируются, реальные деньги не списываются.",footerRight:"Поддержка Azercell",accountTitle:"Мой аккаунт",balance:"Мобильный баланс",wallet:"Кошелёк",tariff:"Тариф",line:"Линия",roaming:"Роуминг",purchases:"Покупки",open:"Открыта",blocked:"Исходящие заблокированы",on:"Включён",off:"Выключен",fixtureLabel:"Тестовый аккаунт",reset:"Начать с нового аккаунта",fixtures:["Стандартный (15 AZN)","Раздельная оплата (6 + 5 AZN)","Ровно 4 AZN","Только кошелёк","Всего 3,99 AZN","Исходящие заблокированы","Активен недельный пакет","Роуминг выключен","Использовано 94% пакета 6 ГБ","Использовано 95% пакета 6 ГБ","Первая оплата отклонена","Ответ потерян (503)"],chips:["Сколько стоит 2 ГБ на неделю?","Купить дополнительный интернет 3 ГБ на 28 дней","Какой у меня мобильный баланс?","Я за границей и не могу подключиться к сети"],source:"Источник",offer:"Предложение",mobile:"Мобильный",walletLabel:"Кошелёк",walletNone:"С кошелька списания не будет",total:"Итого",confirmNote:"Оплата только после подтверждения.",confirm:"Подтвердить",cancel:"Отменить",typing:"Помощник готовит ответ",errorTimeout:"Ответ задерживается.",error502:"Не удалось связаться со службой аккаунта.",errorNetwork:"Проверьте подключение к интернету.",errorFile:"Страница открыта как файл и не может связаться с сервером. Откройте её по адресу сервера (например, http://127.0.0.1:8080/).",errorGeneric:"Не удалось получить ответ.",errorFallback:"Не удалось выполнить запрос.",retry:"Повторить",confirmFailed:"Проверьте баланс перед повторной попыткой.",refreshAccount:"Обновить аккаунт",lineOpen:"открыта",lineBlocked:"исходящие заблокированы",roamingOn:"включён",roamingOff:"выключен"},
+      en:{title:"Azercell Assistant",assistantName:"Assistant",languageLabel:"Language selection",chatLabel:"Chat",sendLabel:"Send message",onlineLabel:"Online",quickQuestions:"Quick questions",status:"Here to help",languageNote:"The assistant replies in Azerbaijani.",eyebrow:"DIGITAL SUPPORT",heading:"Hello, welcome.",subtitle:"We can help with your Azercell services.",secure:"Test mode",today:"TODAY",inputLabel:"Write your message",placeholder:"Write a message…",hint:"Enter to send · Shift + Enter for a new line",footer:"Test mode: payments are simulated; no real money is charged.",footerRight:"Azercell customer support",accountTitle:"My account",balance:"Mobile balance",wallet:"Wallet",tariff:"Tariff",line:"Line",roaming:"Roaming",purchases:"Purchases",open:"Open",blocked:"Outgoing blocked",on:"On",off:"Off",fixtureLabel:"Test account",reset:"Start new account",fixtures:["Standard (15 AZN)","Split payment (6 + 5 AZN)","Exact 4 AZN","Wallet only","Only 3.99 AZN","Outgoing-blocked line","Active weekly pack","Roaming off","6 GB pack 94% used","6 GB pack 95% used","First payment rejected","Reply lost (503)"],chips:["How much is 2 GB for a week?","Buy an extra 3 GB for 28 days","What is my mobile balance?","I’m abroad and can’t connect to the network"],source:"Source",offer:"Offer",mobile:"Mobile",walletLabel:"Wallet",walletNone:"Nothing will be charged from the wallet",total:"Total",confirmNote:"Money is charged only after you confirm.",confirm:"Confirm",cancel:"Cancel",typing:"The assistant is replying",errorTimeout:"The reply took too long.",error502:"Could not reach the account service.",errorNetwork:"Check your internet connection.",errorFile:"The page was opened as a file and cannot reach the server. Open it from the server address (e.g. http://127.0.0.1:8080/).",errorGeneric:"Could not get a reply.",errorFallback:"Could not complete the request.",retry:"Retry",confirmFailed:"Check your balance before retrying.",refreshAccount:"Refresh account",lineOpen:"open",lineBlocked:"outgoing blocked",roamingOn:"on",roamingOff:"off"}
+    };
+
+    let language = readLanguage();
+    let messages = [];
+    let sessionId = null;
+    let isLoading = false;
+    let pendingRetry = null;
+    let pendingError = null;
+    let confirmationFailure = false;
+    let activeQuote = null;
+    let selectedFixture = "standard";
+    let accountState = {};
+    const messageList = document.querySelector("#messages");
+    const transcript = document.querySelector("#transcript");
+    const input = document.querySelector("#message");
+    const sendButton = document.querySelector("#send");
+    const typing = document.querySelector("#typing");
+    const errorArea = document.querySelector("#error-area");
+    const errorText = document.querySelector("#error-text");
+    const retryButton = document.querySelector("#retry-button");
+    const chips = document.querySelector("#chips");
+    const accountDetails = document.querySelector("#account-details");
+    const accountSummary = document.querySelector("#account-summary");
+
+    function readLanguage(){try{const saved=localStorage.getItem("azercell-language");return saved&&saved in I18N?saved:"az"}catch{return "az"}}
+    function t(key){return I18N[language][key]}
+    function setLanguage(next){
+      if(!(next in I18N))return;
+      language=next;try{localStorage.setItem("azercell-language",language)}catch{}
+      document.documentElement.lang=language;document.title=t("title");
+      document.querySelectorAll("[data-i18n]").forEach(node=>{const key=node.dataset.i18n;if(key in I18N[language])node.textContent=t(key)});
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(node=>node.placeholder=t(node.dataset.i18nPlaceholder));
+      document.querySelectorAll("[data-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.language===language)));document.querySelector(".languages").setAttribute("aria-label",t("languageLabel"));document.querySelector(".name-label").textContent=t("assistantName");document.querySelector(".online").setAttribute("aria-label",t("onlineLabel"));document.querySelector("#chat").setAttribute("aria-label",t("chatLabel"));document.querySelector("#send").setAttribute("aria-label",t("sendLabel"));document.querySelector("#typing").setAttribute("aria-label",t("typing"));
+      if(messages.length===1&&messages[0].role==="assistant"){messages[0].content=t("greeting");renderMessages()}
+      renderChips();renderAccountPanels();
+      if(!errorArea.hidden){if(confirmationFailure)errorText.textContent=t("confirmFailed");else if(pendingError)errorText.textContent=errorMessage(pendingError.kind,pendingError.serverError);if(pendingRetry)retryButton.textContent=t("retry")}
+      if(activeQuote){const old=activeQuote;const data=old.dataset.quote?JSON.parse(old.dataset.quote):null;if(data)updateQuoteCard(old,data)}
+    }
+    I18N.az.greeting="Salam! Mən Azercell köməkçisiyəm. Sizə necə kömək edə bilərəm?";
+    I18N.ru.greeting="Здравствуйте! Я помощник Azercell. Чем могу помочь?";
+    I18N.en.greeting="Hello! I’m the Azercell assistant. How can I help you?";
+
+    function localizeStatic(){
+      document.documentElement.lang=language;document.title=t("title");
+      document.querySelectorAll("[data-i18n]").forEach(node=>{const key=node.dataset.i18n;if(key in I18N[language])node.textContent=t(key)});
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(node=>node.placeholder=t(node.dataset.i18nPlaceholder));
+      document.querySelectorAll("[data-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.language===language)));document.querySelector(".languages").setAttribute("aria-label",t("languageLabel"));document.querySelector(".name-label").textContent=t("assistantName");document.querySelector(".online").setAttribute("aria-label",t("onlineLabel"));document.querySelector("#chat").setAttribute("aria-label",t("chatLabel"));document.querySelector("#send").setAttribute("aria-label",t("sendLabel"));document.querySelector("#typing").setAttribute("aria-label",t("typing"));
+    }
+    function now(){return new Intl.DateTimeFormat(language==="az"?"az-AZ":language==="ru"?"ru-RU":"en-GB",{hour:"2-digit",minute:"2-digit"}).format(new Date())}
+    function escapeHTML(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
+    function inlineFormat(value){
+      let safe=escapeHTML(value);
+      safe=safe.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+      safe=safe.replace(/https?:\/\/[^\s<>]+/g,raw=>{
+        let url=raw;let tail="";
+        while(/[.,!?;:)]$/.test(url)){tail=url.slice(-1)+tail;url=url.slice(0,-1)}
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>${tail}`;
+      });
+      return safe;
+    }
+    function formatAssistant(value){
+      const out=[];let inList=false;let prevText=false;
+      for(const line of String(value).split("\n")){
+        if(line.startsWith("- ")){if(!inList){out.push("<ul>");inList=true}out.push(`<li>${inlineFormat(line.slice(2))}</li>`);prevText=false}
+        else{
+          if(inList){out.push("</ul>");inList=false}
+          if(line===""){if(prevText)out.push("<br>")}
+          else{out.push((prevText?"<br>":"")+inlineFormat(line));prevText=true}
+        }
+      }
+      if(inList)out.push("</ul>");return out.join("");
+    }
+    function renderMessage(message){
+      const row=document.createElement("article");row.className=`message-row ${message.role}`;
+      if(message.role==="assistant"){const avatar=document.createElement("div");avatar.className="avatar";avatar.setAttribute("aria-hidden","true");avatar.textContent="✳";row.append(avatar)}
+      const stack=document.createElement("div");stack.className="message-stack";
+      const bubble=document.createElement("div");bubble.className=`bubble ${message.role}`;
+      if(message.role==="assistant")bubble.innerHTML=formatAssistant(message.content);else bubble.textContent=message.content;
+      const time=document.createElement("time");time.className="message-time";time.textContent=message.time||now();stack.append(bubble,time);row.append(stack);
+      if(message.role==="assistant"&&message.sources?.length){const sourceRow=document.createElement("div");sourceRow.className="sources";for(const source of message.sources)sourceRow.append(makeSource(source));stack.append(sourceRow)}
+      messageList.append(row);
+      if(message.role==="assistant"&&message.quote){
+        if(activeQuote){activeQuote.classList.add("inactive");activeQuote.querySelectorAll("button").forEach(button=>button.disabled=true)}
+        const card=createQuoteCard(message.quote);stack.append(card);activeQuote=card;
+      }
+      transcript.scrollTop=transcript.scrollHeight;
+    }
+    function renderMessages(){messageList.replaceChildren();activeQuote=null;messages.forEach(renderMessage)}
+    function makeSource(source){
+      const wrapper=document.createElement("div");const button=document.createElement("button");button.type="button";button.className="source-chip";button.textContent=String(source.id||t("source"));button.setAttribute("aria-expanded","false");
+      const panel=document.createElement("div");panel.className="source-panel";panel.hidden=true;const title=document.createElement("strong");title.textContent=String(source.title||"");const text=document.createElement("div");text.textContent=String(source.text||"");panel.append(title,text);
+      button.addEventListener("click",()=>{const opening=panel.hidden;panel.hidden=!opening;button.setAttribute("aria-expanded",String(opening))});wrapper.append(button,panel);return wrapper;
+    }
+    function makeQuoteText(key,quote){const node=document.createElement("span");node.textContent=`${t(key)}: ${quote}`;return node}
+    function createQuoteCard(quote){const card=document.createElement("section");card.className="quote-card";card.dataset.quote=JSON.stringify(quote);updateQuoteCard(card,quote);return card}
+    function updateQuoteCard(card,quote){
+      card.replaceChildren();const heading=document.createElement("h3");heading.textContent=`${t("offer")}: ${quote.title||quote.pack_id||""}`;
+      const boxes=document.createElement("div");boxes.className="quote-boxes";
+      for(const [label,value,key] of [[t("mobile"),quote.mobile,"mobile"],[t("walletLabel"),quote.wallet,"wallet"]]){const box=document.createElement("div");box.className="quote-box";if(key==="wallet"&&String(value)==="0,00 AZN")box.classList.add("dim");const span=document.createElement("span");span.textContent=`${label}:`;const amount=document.createElement("b");amount.textContent=String(value??"—");box.append(span,amount);boxes.append(box)}
+      const walletEmpty=String(quote.wallet)==="0,00 AZN";const walletNote=document.createElement("div");walletNote.className="quote-note";walletNote.textContent=walletEmpty?t("walletNone"):"";
+      const total=document.createElement("p");total.className="quote-total";total.textContent=`${t("total")}: ${quote.total||"—"}`;
+      const note=document.createElement("div");note.className="quote-note";note.textContent=t("confirmNote");
+      const actions=document.createElement("div");actions.className="quote-actions";
+      const confirm=document.createElement("button");confirm.type="button";confirm.className="confirm";confirm.textContent=t("confirm");confirm.addEventListener("click",()=>confirmQuote(card));
+      const cancel=document.createElement("button");cancel.type="button";cancel.textContent=t("cancel");cancel.addEventListener("click",()=>cancelQuote(card));
+      actions.append(confirm,cancel);card.append(heading,boxes,walletNote,total,note,actions);
+      if(card.classList.contains("inactive")){actions.querySelectorAll("button").forEach(button=>button.disabled=true)}
+    }
+    function renderChips(){chips.replaceChildren();chips.setAttribute("aria-label",t("quickQuestions"));const queries=AZ_SUGGESTIONS;queries.forEach((query,index)=>{const button=document.createElement("button");button.type="button";button.className="chip";button.textContent=I18N[language].chips[index];button.disabled=isLoading;button.addEventListener("click",()=>sendMessage(query));chips.append(button)})}
+
+    function makeAccountPanel(){
+      const panel=document.createElement("div");panel.className="account-content";
+      const grid=document.createElement("div");grid.className="account-grid";
+      for(const [key,label] of [["mobile","balance"],["wallet","wallet"],["tariff","tariff"],["line","line"],["roaming","roaming"],["purchases","purchases"]]){
+        const row=document.createElement("div");row.className="account-item";const name=document.createElement("span");name.dataset.label=key;name.textContent=t(label);const value=document.createElement("strong");value.className="account-value";value.dataset.account=key;value.textContent="—";row.append(name,value);grid.append(row);
+      }
+      const controls=document.createElement("div");controls.className="account-controls";const fixtureWrap=document.createElement("div");const label=document.createElement("label");label.dataset.i18n="fixtureLabel";label.textContent=t("fixtureLabel");const select=document.createElement("select");select.dataset.fixture="";select.setAttribute("aria-label",t("fixtureLabel"));
+      FIXTURES.forEach(([key],index)=>{const option=document.createElement("option");option.value=key;option.textContent=I18N[language].fixtures[index];select.append(option)});
+      select.value=selectedFixture;select.addEventListener("change",()=>{selectedFixture=select.value;document.querySelectorAll("[data-fixture]").forEach(other=>other.value=selectedFixture);resetConversation()});fixtureWrap.append(label,select);
+      const reset=document.createElement("button");reset.type="button";reset.className="reset-button";reset.dataset.reset="";reset.textContent=t("reset");reset.addEventListener("click",resetConversation);controls.append(fixtureWrap,reset);
+      const note=document.createElement("p");note.className="sandbox-note";note.dataset.i18n="footer";note.textContent=t("footer");panel.append(grid,controls,note);return panel;
+    }
+    function renderAccountPanels(){
+      document.querySelector("#account-desktop").replaceChildren();const title=document.createElement("h2");title.className="account-heading";title.dataset.i18n="accountTitle";title.textContent=t("accountTitle");document.querySelector("#account-desktop").append(title,makeAccountPanel());
+      document.querySelector("#account-mobile-content").replaceChildren(makeAccountPanel());
+      updateAccount(accountState);
+    }
+    function updateAccount(data){
+      if(!data)return;
+      if(data.mobile!==undefined&&data.mobile!==null)accountState.mobile=data.mobile;
+      if(data.wallet!==undefined&&data.wallet!==null)accountState.wallet=data.wallet;
+      if(data.purchases!==undefined&&data.purchases!==null)accountState.purchases=data.purchases;
+      if(data.account){accountState.account=accountState.account||{};for(const [key,value] of Object.entries(data.account)){if(value!==undefined&&value!==null)accountState.account[key]=value}}
+      const account=accountState.account||{};
+      const values={mobile:accountState.mobile,wallet:accountState.wallet,tariff:account.tariff,line:account.line_status==="active"?t("lineOpen"):account.line_status==="outgoing_blocked"?t("lineBlocked"):undefined,roaming:typeof account.roaming_active==="boolean"?(account.roaming_active?t("roamingOn"):t("roamingOff")):undefined,purchases:accountState.purchases};
+      Object.entries(values).forEach(([key,value])=>{if(value===undefined||value===null)return;document.querySelectorAll(`[data-account="${key}"]`).forEach(node=>{const next=String(value);if(node.textContent!==next){const had=node.textContent!=="—";node.textContent=next;if(had){node.classList.remove("changed");void node.offsetWidth;node.classList.add("changed")}}})});
+    }
+    async function refreshAccount(){
+      if(!sessionId)return;
+      try{const response=await fetch(ACCOUNT_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_id:sessionId})});if(response.ok)updateAccount(await response.json())}catch{}
+    }
+    async function startSession(){
+      const fixture=selectedFixture;
+      try{
+        const response=await fetch(START_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fixture})});
+        if(!response.ok)return;const data=await response.json();
+        if(sessionId===null&&fixture===selectedFixture&&data.session_id){sessionId=data.session_id;updateAccount(data)}
+      }catch{}
+    }
+    function errorMessage(kind,serverError){return kind==="timeout"?t("errorTimeout"):kind==="502"?t("error502"):kind==="network"?(location.protocol==="file:"?t("errorFile"):t("errorNetwork")):typeof serverError==="string"&&serverError.trim()?serverError:t("errorGeneric")}
+    function renderError(kind,serverError){
+      errorArea.hidden=false;retryButton.hidden=true;pendingRetry=null;pendingError={kind,serverError};confirmationFailure=false;
+      errorText.textContent=errorMessage(kind,serverError);
+    }
+    async function postTurn(message,{quiet=false}={}){
+      const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
+      const payload={message};if(sessionId)payload.session_id=sessionId;else payload.fixture=selectedFixture;
+      try{
+        const response=await fetch(TURN_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:controller.signal});
+        let data={};try{data=await response.json()}catch{}
+        if(!response.ok){const error=new Error(data.error||t("errorGeneric"));error.status=response.status;error.serverError=data.error;throw error}
+        if(!data||typeof data.reply!=="string")throw new Error("invalid response");
+        if(data.session_id)sessionId=data.session_id;
+        updateAccount(data);
+        if(!quiet){const answer={role:"assistant",content:data.reply,time:now(),sources:Array.isArray(data.sources)?data.sources:[],quote:data.quote||null};messages.push(answer);renderMessage(answer)}
+        return data;
+      }catch(error){
+        if(error.name==="AbortError")error.kind="timeout";
+        else if(error.status===502)error.kind="502";
+        else if(error instanceof TypeError)error.kind="network";
+        else error.kind="other";
+        throw error;
+      }finally{clearTimeout(timeout)}
+    }
+    async function sendMessage(text,options={}){
+      const userText=String(text||"").trim();if(!userText||isLoading)return;
+      const {retry=false,fromQuote=false}=options;const isConfirmation=fromQuote&&userText==="Bəli";
+      if(!retry){const userMessage={role:"user",content:userText,time:now()};messages.push(userMessage);renderMessage(userMessage);input.value="";growTextarea();chips.hidden=true}
+      errorArea.hidden=true;pendingError=null;confirmationFailure=false;isLoading=true;setLoading(true);
+      try{await postTurn(userText)}
+      catch(error){
+        if(isConfirmation){errorText.textContent=t("confirmFailed");errorArea.hidden=false;retryButton.hidden=true;pendingRetry=null;pendingError=null;confirmationFailure=true;await refreshAccount()}
+        else{renderError(error.kind,error.serverError);pendingRetry=userText;retryButton.hidden=false;retryButton.textContent=t("retry")}
+      }finally{isLoading=false;setLoading(false);input.focus();transcript.scrollTop=transcript.scrollHeight}
+    }
+    async function confirmQuote(card){
+      if(card!==activeQuote||card.classList.contains("inactive")||isLoading)return;
+      card.classList.add("inactive");card.querySelectorAll("button").forEach(button=>button.disabled=true);await sendMessage("Bəli",{fromQuote:true});
+    }
+    async function cancelQuote(card){
+      if(card!==activeQuote||card.classList.contains("inactive")||isLoading)return;
+      card.classList.add("inactive");card.querySelectorAll("button").forEach(button=>button.disabled=true);await sendMessage("İmtina et",{fromQuote:true});
+    }
+    retryButton.addEventListener("click",()=>{if(pendingRetry&&pendingRetry!=="Bəli")sendMessage(pendingRetry,{retry:true})});
+    function setLoading(loading){
+      typing.hidden=!loading;input.disabled=loading;sendButton.disabled=loading||!input.value.trim();chips.querySelectorAll("button").forEach(button=>button.disabled=loading);document.querySelectorAll("[data-fixture]").forEach(select=>select.disabled=loading);document.querySelectorAll("[data-reset]").forEach(button=>button.disabled=loading);
+    }
+    function growTextarea(){input.style.height="auto";input.style.height=`${Math.min(input.scrollHeight,120)}px`}
+    input.addEventListener("input",()=>{growTextarea();sendButton.disabled=isLoading||!input.value.trim()});
+    input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing&&event.keyCode!==229){event.preventDefault();sendMessage(input.value)}});
+    document.querySelector("#form").addEventListener("submit",event=>{event.preventDefault();sendMessage(input.value)});
+    function resetConversation(){
+      if(isLoading)return;sessionId=null;accountState={};messages=[{role:"assistant",content:t("greeting"),time:now()}];activeQuote=null;pendingRetry=null;pendingError=null;confirmationFailure=false;errorArea.hidden=true;input.value="";input.style.height="";chips.hidden=false;renderMessages();renderChips();document.querySelectorAll("[data-account]").forEach(node=>node.textContent="—");document.querySelectorAll("[data-fixture]").forEach(select=>select.value=selectedFixture);transcript.scrollTop=0;startSession();
+    }
+    document.querySelectorAll("[data-language]").forEach(button=>button.addEventListener("click",()=>setLanguage(button.dataset.language)));
+    accountDetails.addEventListener("toggle",()=>accountSummary.setAttribute("aria-expanded",String(accountDetails.open)));
+    localizeStatic();renderAccountPanels();messages=[{role:"assistant",content:t("greeting"),time:now()}];renderMessages();renderChips();startSession();
+  </script>
 </body>
 </html>
