@@ -809,10 +809,9 @@ class Bot:
             st = ("Hesabınızda rominq hazırda aktivdir. " if a.get("roaming_active")
                   else "Hesabınızda rominq hazırda söndürülüb, səfərdən əvvəl onu Azercell tətbiqində aktivləşdirin. ")
         return reply("Xaricdə rominq lazımdır. " + st +
-                     "Səfərdən əvvəl: 1) rominqi Azercell tətbiqində aktivləşdirin; 2) ölkədəki tərəfdaş operatorları və "
-                     "tarifləri yoxlayın; 3) internet işlətmirsinizsə, “Data Roaming”i söndürün. Ölkə qiymətləri məndə "
-                     "yoxdur, rəqəm demirəm: dəqiq məlumat üçün dəstəyə (“Operator” yazın) müraciət edin. Rominq statusu: "
-                     "1005-ə boş SMS (0,02 AZN). ",
+                     "Səfərdən əvvəl rominqi Azercell tətbiqində aktivləşdirin, ölkədəki tərəfdaş operatorları və tarifləri "
+                     "yoxlayın, internet işlətmirsinizsə “Data Roaming”i söndürün. Ölkə qiymətləri məndə "
+                     "yoxdur, rəqəm demirəm: dəqiq məlumat üçün dəstəyə (“Operator” yazın) müraciət edin. ",
                      "ROAM-01", "ROAM-05", "ROAM-06", "BAL-03", "SUP-01")
 
     def roaming_price(self):
