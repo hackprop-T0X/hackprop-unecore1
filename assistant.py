@@ -428,6 +428,10 @@ class Bot:
             offer = state.pop("offer", None)
             if offer and (words & {"al", "aktivlesdir", "beli", "he", "olar", "baxi", "razi", "raziyam"}):
                 return self.start_quote(turn, state, offer)
+            if re.search(r"paket|\bgo\b|tarif", n):
+                return reply("Bu adlı paketi bu söhbətdə aktivləşdirə bilmirəm. Yalnız həftəlik 2 GB (4 AZN), 28 günlük "
+                             "3 GB (9 AZN) və 28 günlük 6 GB (12 AZN) əlavə internet paketlərini ala bilərsiniz. "
+                             "Hansını istəyirsiniz?", "HP-02", "NET-09", "NET-01", "NET-02")
             head = ("Əvvəlki təklif qüvvədən düşüb" if state.pop("cancelled", False)
                     else "Hazırda təsdiq gözləyən təklif yoxdur")
             return reply(head + ", ona görə heç nə aktivləşdirmədim. Yeni təklif istəyirsiniz? Hansı paketi "
