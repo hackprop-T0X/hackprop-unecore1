@@ -86,8 +86,9 @@ Yoxlama: `python tests/check_ui_extras.py`.
 Model yalnız marşrut seçir və cavabı təbii dildə yazır; ödəniş qərarı, hesab məlumatı və giriş kodu həmişə koddadır. İki provayder dəstəklənir (`llm.py`):
 - Claude: `ANTHROPIC_API_KEY` (model `claude-haiku-5-5`, `LLM_MODEL` ilə dəyişir).
 - OpenAI: `OPENAI_API_KEY` + `LLM_MODEL=gpt-6-luna` (+ istəyə görə `LLM_REASONING=low`, `LLM_VERBOSITY=low`). Yalnız OpenAI açarı varsa avtomatik seçilir, ya da `LLM_PROVIDER=openai`.
-Açarlar yalnız Fly secrets-dədir. Hansı provayderin işlədiyi `/healthz?llm=1` cavabında görünür (`provider`, `model`, açar göstərilmir). Yoxlama: `python tests/check_openai_provider.py`.
-Şablon cavab: LLM açıqdırsa və cavab yaza bilməyibsə, adi suallarda şablon göstərilmir, istifadəçidən sualı təkrar göndərmək xahiş olunur. Ödəniş təklifi, təsdiq sualı, alış nəticəsi və imtina mətni təhlükəsizlik üçün həmişə kodun yoxlanmış mətni ilə verilir. `HP_TEMPLATES=1` köhnə davranışı (şablon ehtiyatı) qaytarır. Yoxlama: `python tests/check_no_template.py`.
+Açarlar yalnız Fly secrets-dədir. Hansı provayderin işlədiyi `/healthz?llm=1` cavabında görünür (`provider`, `model`, açar göstərilmir). Yedək model: əsas olmayan provayderin açarı da təyin edilibsə (məs. əsas Luna, yedək Claude), əsas model 0,8 saniyədə cavab verməyəndə və ya xəta verəndə eyni sorğu yedək modelə paralel göndərilir və ilk gələn düzgün cavab götürülür. Yedək model `LLM_BACKUP_MODEL` ilə dəyişir, `LLM_BACKUP=0` söndürür. `/healthz?llm=1` yedəyi (`backup`, `backup_used`) göstərir.
+Yoxlama: `python tests/check_openai_provider.py`.
+Şablonsuz rejim (HP_TEMPLATES=0): LLM açıqdırsa və cavab yaza bilməyibsə, adi suallarda şablon göstərilmir, istifadəçidən sualı təkrar göndərmək xahiş olunur. Ödəniş təklifi, təsdiq sualı, alış nəticəsi və imtina mətni təhlükəsizlik üçün həmişə kodun yoxlanmış mətni ilə verilir. `HP_TEMPLATES=0` bu şablonsuz rejimi açır; standart olaraq şablon ehtiyatı işləyir (Luna vaxta çatmayanda yoxlanmış mətn göstərilir). Yoxlama: `python tests/check_no_template.py`.
 
 ## Məhdudiyyətlər
 

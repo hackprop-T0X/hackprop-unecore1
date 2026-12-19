@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ["ANTHROPIC_API_KEY"] = "test-key"
 os.environ["LLM_BASE_URL"] = "http://127.0.0.1:9"  # LLM əlçatmazdır
-os.environ.pop("HP_TEMPLATES", None)
+os.environ["HP_TEMPLATES"] = "0"  # şablonsuz rejim açıqdır
 from app import make_handler  # noqa: E402
 from assistant import Bot  # noqa: E402
 from http.server import ThreadingHTTPServer  # noqa: E402

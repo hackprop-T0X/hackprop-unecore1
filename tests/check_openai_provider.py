@@ -28,6 +28,8 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["content-length"])))
         SEEN.append({"path": self.path, "auth": self.headers.get("authorization"), "body": body})
+        if MODE["kind"] == "400_opts" and "reasoning_effort" in body:
+            self.send_response(400); self.end_headers(); self.wfile.write(b'{"error":"unsupported parameter"}'); return
         if MODE["kind"] == "401":
             self.send_response(401); self.end_headers(); return
         user = body["messages"][-1]["content"]
@@ -44,6 +46,23 @@ class H(BaseHTTPRequestHandler):
         self.send_response(200); self.send_header("content-type", "application/json"); self.end_headers(); self.wfile.write(out)
 
 
+ASEEN = []
+
+
+class A(BaseHTTPRequestHandler):  # saxta Anthropic (yedək) serveri
+    def log_message(self, *a):
+        pass
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["content-length"])))
+        ASEEN.append({"path": self.path, "key": self.headers.get("x-api-key"), "model": body.get("model")})
+        user = body["messages"][-1]["content"]
+        text = json.loads(user)["draft_reply"] if "draft_reply" in user else '{"route": "kb", "query": "yedek cavab"}'
+        out = json.dumps({"content": [{"type": "text", "text": text}], "stop_reason": "end_turn"}).encode()
+        self.send_response(200); self.send_header("content-type", "application/json"); self.end_headers(); self.wfile.write(out)
+
+
+threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", 18783), A).serve_forever, daemon=True).start()
 srv = ThreadingHTTPServer(("127.0.0.1", 18780), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 os.environ.pop("ANTHROPIC_API_KEY", None)
@@ -77,6 +96,11 @@ check("token həddində kəsilmiş cavab istifadə olunmur", llm.classify("tamam
 MODE["kind"] = "401"
 check("401 xətasında None (şablon cavab)", llm.classify("başqa bir sual yenə") is None)
 
+MODE["kind"] = "400_opts"
+os.environ.pop("LLM_REASONING", None); os.environ.pop("LLM_VERBOSITY", None)
+check("model reasoning_effort qəbul etməsə, parametrsiz təkrar edilir", llm.classify("parametr sinaq sualı bir") == {"route": "kb", "query": "rominq tarif"} and llm._opts_off["v"])
+llm._opts_off["v"] = False
+MODE["kind"] = "ok"
 os.environ["LLM_REASONING"] = "low"
 MODE["kind"] = "ok"
 llm.classify("reasoning sinaq sualı")
@@ -85,6 +109,27 @@ llm.classify("verbosity sinaq sualı")
 check("LLM_REASONING verilibsə reasoning_effort göndərilir", SEEN[-1]["body"].get("reasoning_effort") == "low")
 check("LLM_VERBOSITY verilibsə verbosity göndərilir", SEEN[-1]["body"].get("verbosity") == "low")
 
+check("yedək açarı yoxdursa yedək provayder yoxdur", llm.backup() is None and llm.status()["backup"] is None)
+os.environ["ANTHROPIC_API_KEY"] = "sk-ant-test-not-real"
+os.environ["LLM_PROVIDER"] = "openai"
+os.environ["LLM_BACKUP_BASE_URL"] = "http://127.0.0.1:18783"
+check("iki açar var: əsas openai, yedək anthropic", llm.provider() == "openai" and llm.backup() == "anthropic")
+st = llm.status()
+check("healthz yedəyi göstərir, açarlar görünmür", st["backup"] == "anthropic" and "sk-" not in json.dumps(st), st)
+MODE["kind"] = "ok"
+before = len(ASEEN)
+llm.classify("əsas model işləyir bu sual")
+check("əsas model işləyəndə yedək çağırılmır", len(ASEEN) == before)
+MODE["kind"] = "401"
+r = llm.classify("əsas model qapalıdır bu sual")
+check("əsas model xəta verəndə cavab yedək modeldən gəlir", r == {"route": "kb", "query": "yedek cavab"}, r)
+check("yedək sorğusu Anthropic formatında və öz açarı ilə", ASEEN[-1]["path"] == "/v1/messages" and ASEEN[-1]["key"] == "sk-ant-test-not-real", ASEEN[-1])
+check("yedək sayğacı artır", llm.status()["backup_used"] >= 1)
+os.environ["LLM_BACKUP"] = "0"
+check("LLM_BACKUP=0 yedəyi söndürür", llm.backup() is None and llm.classify("yedək söndürülüb bu sual") is None)
+del os.environ["LLM_BACKUP"]
+os.environ.pop("ANTHROPIC_API_KEY")
+MODE["kind"] = "ok"
 os.environ["LLM_PROVIDER"] = "anthropic"
 check("LLM_PROVIDER=anthropic və açar yoxdursa söndürülüb", llm.provider() == "anthropic" and not llm.enabled())
 srv.shutdown()

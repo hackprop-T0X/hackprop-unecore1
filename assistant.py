@@ -353,10 +353,10 @@ class Bot:
                                         timeout=min(float(os.getenv("LLM_REPHRASE_TIMEOUT", "1.8")), left))
                 if text:
                     result = reply(text, *result["source_ids"])
-                elif llm.enabled() and os.getenv("HP_TEMPLATES", "0") != "1" and not TRANSACTIONAL.search(result["reply"]):
+                elif llm.enabled() and os.getenv("HP_TEMPLATES", "1") != "1" and not TRANSACTIONAL.search(result["reply"]):
                     # Şablon cavab verilmir: model cavab hazırlaya bilməyibsə istifadəçi yenidən soruşur.
                     # İstisna: ödəniş təklifi, təsdiq sualı, alış nəticəsi və imtina mətni həmişə kodun yoxlanmış mətni ilə verilir
-                    # (təklifi görmədən "bəli" demək və ya icra olunmuş alışı gizlətmək olmaz). HP_TEMPLATES=1 köhnə davranışı qaytarır.
+                    # (təklifi görmədən "bəli" demək və ya icra olunmuş alışı gizlətmək olmaz). HP_TEMPLATES=0 bu rejimi açır, standart olaraq şablon ehtiyatı işləyir.
                     result = reply("Cavabı hazırlayarkən gecikmə oldu. Zəhmət olmasa sualınızı bir də göndərin.", *result["source_ids"])
             except Exception:
                 result = reply("Texniki xəta baş verdi. Hesaba toxunulmadı. Bir az sonra yenidən cəhd edin, "
@@ -695,7 +695,7 @@ class Bot:
     def start_quote(self, turn, state, pid):
         a = self.acct(turn)
         if not a:
-            return reply("Hesab məlumatını hazırda oxuya bilmədim, ona görə alışa keçmirəm. Bir az sonra yenidən "
+            return reply("Hesab xidməti bu an cavab vermir, ona görə alışa keçmirəm. Bir neçə saniyədən sonra yenidən "
                          "cəhd edin və ya dəstəyə müraciət edin. " + SUPPORT, "HP-04", "SUP-01")
         if a.get("line_status") != "active":
             return self.blocked()
@@ -944,7 +944,7 @@ class Bot:
                 and parse_gb(n) is None):
             a = self.acct(turn)
             if not a:
-                return reply("Hesab məlumatını hazırda oxuya bilmədim. Bir az sonra yenidən cəhd edin.")
+                return reply("Hesab xidməti bu an cavab vermir, balansı göstərə bilmirəm. Bir neçə saniyədən sonra yenidən soruşun.")
             return reply(f"Mobil balansınız {azn(a['mobile_q'])}, pulqabınız (HackProp Wallet) {azn(a['wallet_q'])}-dir.")
         if re.search(r"hansi tarif(de|im)|tarifim (nedir|hansidir)|cari tarif|hansi tarifdeyem", n) and parse_gb(n) is None:
             a = self.acct(turn)

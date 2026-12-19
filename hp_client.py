@@ -28,7 +28,13 @@ def request(url,body=None,bearer="",timeout=10):
         return 0,{"error":"transport_or_json_error"}
 
 def account(turn,base=BASE):
-    return request(base+"/account",bearer=turn["account_token"])
+    # Cavab 3 saniyəni keçməsin deyə qısa limit; şəbəkə/server xətasında (kod 0 və ya 5xx) bir dəfə təkrar cəhd.
+    # 401/403 kimi cavablarda təkrar mənasızdır.
+    limit=float(os.getenv("HP_ACCT_TIMEOUT","1.0"))
+    st,data=request(base+"/account",bearer=turn["account_token"],timeout=limit)
+    if st==0 or st>=500:
+        st,data=request(base+"/account",bearer=turn["account_token"],timeout=limit)
+    return st,data
 
 def activate(turn,quote_request_id,pack_id,version,mobile_q,wallet_q,base=BASE):
     return request(base+"/activate",dict(quote_request_id=quote_request_id,pack_id=pack_id,

@@ -21,6 +21,29 @@ FIXTURES = ["standard", "split", "exact", "wallet", "low", "blocked", "weekly", 
             "used94", "used95", "reject_once", "lost_once"]
 
 
+def answer_in_time(bot, msg, hard=None):
+    """Cavabı sərt vaxt həddi ilə verir (HP_HARD, standart 2,4 san.): hesab xidməti və ya model gecikərsə, 3 saniyəlik
+    limiti keçməmək üçün qısa mesaj qaytarılır. İş arxa planda başa çatır və nəticə request_id ilə yadda qalır:
+    eyni request_id ilə təkrar sorğu real cavabı verir, təkrar əməliyyat icra olunmur."""
+    hard = float(os.getenv("HP_HARD", "2.4")) if hard is None else hard
+    box = []
+
+    def work():
+        try:
+            box.append(bot.answer(msg))
+        except Exception:
+            box.append({"reply": "Texniki xəta baş verdi. Hesaba toxunulmadı. Bir az sonra yenidən cəhd edin və ya "
+                                 "dəstəyə müraciət edin.", "source_ids": ["SUP-01"]})
+
+    worker = threading.Thread(target=work, daemon=True)
+    worker.start()
+    worker.join(hard)
+    if box:
+        return box[0]
+    return {"reply": "Cavab gözləniləndən uzun çəkdi. Bir neçə saniyədən sonra sualınızı bir də göndərin.",
+            "source_ids": ["SUP-01"]}
+
+
 def short_pack(pid):
     """Qısa paket adı (məs. «3 GB / 28 gün»); GB həcmi ADDONS cədvəlindən."""
     spec = ADDONS.get(pid)
@@ -107,7 +130,7 @@ def make_handler(bot, base, ui_bot=None, ui_base=None):
                     return self.send_json({"reply": "Mesajınız boş göründü. Mobil rabitə, internet paketləri, tariflər "
                                                     "və balansla bağlı sualınızı yazın.", "source_ids": []})
                 try:
-                    return self.send_json(bot.answer(msg))
+                    return self.send_json(answer_in_time(bot, msg))
                 except Exception:
                     # Gözlənilməz xəta: hesaba toxunulmur, istifadəçiyə aydın cavab verilir (HTTP 200).
                     return self.send_json({"reply": "Texniki xəta baş verdi. Hesaba toxunulmadı. Bir az sonra "
