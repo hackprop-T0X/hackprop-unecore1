@@ -56,6 +56,12 @@ def make_handler(bot, base):
             except (ValueError, TypeError, RecursionError):
                 return None
 
+        def do_HEAD(self):
+            ok = self.path in ("/", "/index.html") or self.path.split("?")[0] == "/healthz"
+            self.send_response(200 if ok else 404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
         def do_GET(self):
             if self.path in ("/", "/index.html"):
                 self.send_response(200)
@@ -80,9 +86,14 @@ def make_handler(bot, base):
             if msg is None:
                 return self.send_error(400)
             if self.path == "/chat":
-                keys = ["session_id", "request_id", "message", "account_token"]
-                if not all(isinstance(msg.get(k), str) and msg[k].strip() for k in keys):
+                keys = ["session_id", "request_id", "account_token"]
+                if not all(isinstance(msg.get(k), str) and msg[k].strip() for k in keys) \
+                        or not isinstance(msg.get("message"), str):
                     return self.send_error(400)
+                if not msg["message"].strip():
+                    # boş mesaj: dəqiqləşdirici cavab (HTTP 200), hesaba və söhbət vəziyyətinə toxunulmur
+                    return self.send_json({"reply": "Mesajınız boş göründü. Mobil rabitə, internet paketləri, tariflər "
+                                                    "və balansla bağlı sualınızı yazın.", "source_ids": []})
                 try:
                     return self.send_json(bot.answer(msg))
                 except Exception:

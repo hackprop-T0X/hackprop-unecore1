@@ -3,3 +3,6 @@ practice.sqlite3
 .wd_*.log
 T04.local.txt
 *.zip
+__pycache__/
+*.pyc
+measure_out.txt

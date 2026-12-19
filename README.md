@@ -10,6 +10,22 @@
 - **Təhlükəsiz alış:** konkret təklif, sonra açıq razılıq, hesab yenidən oxunur, `POST /activate`. İmtina və ya düzəliş köhnə təklifi silir. Eyni `request_id` təkrar ödəniş yaratmır. 503 halında əvvəlcə `last_receipt` yoxlanır.
 - **UI:** `web/index.html` (AZ/RU/EN interfeys, ödəniş bölgüsü kartı, mənbə kodları, hesab paneli, tünd rejim).
 
+## Model, parametrlər və təlimatlar
+
+- **Model:** `claude-haiku-5-5` (Anthropic Messages API, `/v1/messages`). `LLM_MODEL` ilə dəyişir. Açar `ANTHROPIC_API_KEY` mühit dəyişənindən oxunur və repoda/ZIP-də yoxdur. `HP_LLM=0` LLM-i, `HP_LLM_REPHRASE=0` yalnız cavab yazmanı söndürür.
+- **Təlimatlar (prompt):** `llm.py` içində `SYSTEM` (marşrut seçimi) və `REPHRASE_SYSTEM` (cavabın təbii yazılışı).
+- **Parametrlər:** marşrut zənggi `max_tokens=160`, vaxt həddi 1,3 san.; cavab yazma `max_tokens=320`, vaxt həddi 1,5 san.; sorğu başına ümumi büdcə 2,2 san.; `temperature` göndərilmir (modelin standartı); 650 simvoldan uzun cavab şablonla verilir; nəticə yaddaşda 512 qeydə qədər saxlanılır.
+- **Modelə nə verilir:** istifadəçi mesajı, əvvəlki iki mesaj və kodun hazırladığı cavab mətni. `account_token` verilmir.
+- **Yoxlama:** model mətni `safe_rewrite` ilə yoxlanılır (rəqəmlər, açar sözlər, təsdiq sualı, kəsilməmiş cümlə, meta-mətnin olmaması). Yoxlamadan keçməzsə, şablon cavab verilir.
+
+## İstifadə olunan hazır işlər
+
+- Təşkilatçıların başlanğıc paketi: `starter.py` (axtarış indeksi), `hp_client.py`, `service.py` və `accounts.json` (sınaq hesab xidməti, dəyişdirilməyib), bilik bazası (`kb/`), yoxlama skriptləri.
+- Anthropic Claude Haiku modeli (API ilə): yalnız cavabın ifadəsi və ehtiyat marşrut üçün.
+- Fly.io (canlı yerləşdirmə), Cloudflare quick tunnel (yalnız lokal sınaq üçün).
+- Veb interfeysin ilkin dizaynı v0 (Vercel) ilə hazırlanıb və komanda tərəfindən layihəyə uyğunlaşdırılıb.
+- Python standart kitabxanası. Əlavə paket və ya vektor bazası yoxdur.
+
 ## İşə salma və yoxlama
 ```sh
 python service.py        # sınaq hesab xidməti (HP_URL verilibsə lazım deyil)

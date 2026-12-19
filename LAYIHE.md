@@ -4,7 +4,7 @@
 
 ## İşə salma
 
-Tələb: Python 3.10+. Əlavə paket yoxdur, yalnız standart kitabxana. API açarı və ya model tələb olunmur.
+Tələb: Python 3.10+. Əlavə paket yoxdur, yalnız standart kitabxana. API açarı məcburi deyil: açar olmadan da köməkçi tam işləyir. `ANTHROPIC_API_KEY` təyin edilərsə, LLM qatı (aşağıda) aktivləşir.
 
 ```sh
 # 1. Hesab xidməti (təşkilatçıların verdiyi HP_URL varsa, bu addım lazım deyil)
@@ -46,7 +46,7 @@ Yeni ssenari əlavə etmək üçün `tests/scenarios.json` faylına eyni formatd
 | `starter.py`, `hp_client.py` | Kitin hazır HTTP serveri və hesab xidməti müştərisi |
 | `kb/` | Bilik bazası (UTF-8 JSONL) |
 
-**Qərarlar kodda verilir, model yoxdur.** Uyğunluq (xəttin vəziyyəti, 95% qaydası), büdcə, ödəniş bölgüsü və təsdiq deterministik kodla icra olunur. Bu, cavabı sürətli (adətən 0,1 saniyədən az) və təkrarlanan edir.
+**Qərarlar kodda verilir.** Model yalnız cavabın ifadəsini yazır və qaydalar mövzunu tapmayanda marşrut seçir, qərar vermir. Uyğunluq (xəttin vəziyyəti, 95% qaydası), büdcə, ödəniş bölgüsü və təsdiq deterministik kodla icra olunur. Bu, qərarı sürətli (qayda yolu adətən 0,1 saniyədən az) və təkrarlanan edir. LLM aktivdirsə, mətn yazma 2,2 saniyəlik büdcə ilə məhdudlaşır; aşılsa, şablon cavab verilir.
 
 **Məlumat seçimi.** Qiymət, müddət və paket qaydaları kataloqdan, qalan suallar bilik bazasındakı bölmələrdən (başlıq və mövzu sözləri gücləndirilmiş leksik axtarış, BM25) cavablanır. Hər cavabda yalnız onu əsaslandıran bölmə kodları verilir. Bilik bazasında olmayan məlumat (məsələn ölkə üzrə rominq qiyməti) uydurulmur, dəstəyə yönləndirilir.
 

@@ -88,7 +88,7 @@ def safe_rewrite(draft, out, message=""):
     if "Təsdiq" in draft and "?" not in out:
         return False
     low_d, low_o = draft.casefold(), out.casefold()
-    for key in ("təsdiq", "aktivləşdirildi", "rədd", "toxunulmad", "pulqab", "söndürül", "aktiv deyil", "xəta"):  # mühüm söz itməməlidir
+    for key in ("təsdiq", "aktivləşdirildi", "rədd", "toxunulmad", "pulqab", "söndürül", "aktiv deyil", "xəta", "avtomatik", "dəyişm"):  # mühüm söz itməməlidir
         if key in low_d and key not in low_o:
             return False
     if _DONE.search(out) and not _DONE.search(draft):
