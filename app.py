@@ -10,6 +10,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import llm
 from assistant import ADDONS, Bot, azn, pack_text
 from hp_client import BASE, request
 
@@ -66,8 +67,11 @@ def make_handler(bot, base):
                 self.send_header("Content-Security-Policy", CSP)
                 self.end_headers()
                 self.wfile.write(page)
-            elif self.path == "/healthz":
-                self.send_json({"ok": True})
+            elif self.path.split("?")[0] == "/healthz":
+                out = {"ok": True}
+                if "llm" in self.path:  # /healthz?llm=1: açar, model, son xəta və qısa real sınaq (açar göstərilmir)
+                    out["llm"] = llm.status(probe=True)
+                self.send_json(out)
             else:
                 self.send_error(404)
 

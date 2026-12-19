@@ -30,7 +30,7 @@ python practice.py --url http://127.0.0.1:8080/chat --case 05
 ```
 
 `tests/` qovluğu:
-- `tests/scenarios.json`: 52 ssenari (söhbət addımları, gözlənilən cavab parçaları, mənbə kodları, hesabın son vəziyyəti).
+- `tests/scenarios.json`: 55 ssenari (söhbət addımları, gözlənilən cavab parçaları, mənbə kodları, hesabın son vəziyyəti).
 - `python tests/run_scenarios.py`: hamısını ayrı portlarda işlədir (`-v` cavabları göstərir, `S05 S12` seçilmişləri işlədir). Hər addımda ümumi yoxlamalar da var: format, mənbə kodlarının bilik bazasında olması, giriş kodunun cavabda görünməməsi, 3 saniyə həddi.
 - `python tests/check_deploy.py https://UNVAN`: yerləşdirilmiş tətbiqin smoke testi (`DEPLOY.md`).
 

@@ -1349,5 +1349,127 @@
    "wallet_q": 0,
    "tariff": "DM-05"
   }
+ },
+ {
+  "id": "S53",
+  "title": "Yazılış səhvi: 'rumingle/roumingle' rominq kimi tanınır, mövzudan kənar deyil",
+  "fixture": "standard",
+  "steps": [
+   {
+    "say": "rumingle bagli komek lazimdi",
+    "reply_has": [
+     "rominq"
+    ],
+    "reply_lacks": [
+     "Bu mövzuda nə öyrənmək istəyirsiniz"
+    ],
+    "sources_include": [
+     "ROAM-02"
+    ]
+   },
+   {
+    "say": "roumingle bağlı kömək lazımdır",
+    "reply_has": [
+     "rominq"
+    ],
+    "sources_include": [
+     "ROAM-02"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0,
+   "mobile_q": 1500,
+   "wallet_q": 0,
+   "tariff": "DM-05"
+  }
+ },
+ {
+  "id": "S54",
+  "title": "Hərf səhvləri: lüğətə görə düzəldilir, bot mövzunu anlayır",
+  "fixture": "standard",
+  "steps": [
+   {
+    "say": "xarcide internet islemir",
+    "reply_has": [
+     "rominq"
+    ],
+    "sources_include": [
+     "ROAM-02"
+    ]
+   },
+   {
+    "say": "sadece blans lazimdir",
+    "reply_has": [
+     "balans"
+    ],
+    "sources_include": [
+     "BAL-01"
+    ]
+   },
+   {
+    "say": "3 gb paktet almaq isteyirem",
+    "reply_has": [
+     "9,00 AZN"
+    ],
+    "sources_include": [
+     "NET-01"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0,
+   "mobile_q": 1500,
+   "wallet_q": 0,
+   "tariff": "DM-05"
+  }
+ },
+ {
+  "id": "S55",
+  "title": "Daxili səfər + rominq: ölkə daxilində rominq lazım deyil",
+  "fixture": "standard",
+  "steps": [
+   {
+    "say": "Bakıya gedirəm, rominq lazımdır?",
+    "reply_has": [
+     "Azərbaycan daxilində",
+     "lazım deyil"
+    ],
+    "reply_lacks": [
+     "Data Roaming",
+     "söndürülüb"
+    ],
+    "sources_include": [
+     "ROAM-01"
+    ]
+   },
+   {
+    "say": "Gəncəyə gedirəm, rominq lazımdırmı?",
+    "reply_has": [
+     "lazım deyil"
+    ],
+    "reply_lacks": [
+     "söndürülüb"
+    ]
+   },
+   {
+    "say": "İrana gedirəm, rominq lazımdır?",
+    "reply_has": [
+     "Data Roaming"
+    ],
+    "reply_lacks": [
+     "lazım deyil"
+    ],
+    "sources_include": [
+     "ROAM-01"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0,
+   "mobile_q": 1500,
+   "wallet_q": 0,
+   "tariff": "DM-05"
+  }
  }
 ]

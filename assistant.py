@@ -4,6 +4,7 @@ Hesab vəziyyəti yalnız hesab xidmətindən oxunur. account_token heç bir mə
 modelə ötürülmür. Alış yalnız konkret təklifə aydın təsdiqdən sonra, bir dəfə icra olunur.
 """
 import collections
+import copy
 import os
 import re
 import threading
@@ -47,6 +48,41 @@ SUPPORT = ("Onlayn Müştəri Dəstək Mərkəzi həftənin hər günü 24 saat 
 
 # Rusca mesajlar: açar sözlər Azərbaycan dilinə uyğun sözlərlə əvəz olunur (cavab Azərbaycan dilindədir).
 CYRILLIC = re.compile(r"[а-яёә]")
+# Tez-tez rast gəlinən yazılış səhvləri və fonetik yazılışlar (rumingle, roumingle, balnas ...): mesaj emal olunmazdan əvvəl düzəldilir
+TYPOS = [
+    (re.compile(r"\b(?:roam|rou?m|rum)(?=in[gq])", re.I), "rom"),            # roaming, rouming, ruming -> roming
+    (re.compile(r"\b(?:inernet|internt|intenet|interent|intrenet)", re.I), "internet"),
+    (re.compile(r"\b(?:tarrif|taarif|tarff|tarfi)", re.I), "tarif"),
+    (re.compile(r"\b(?:balnas|balasn|balanss|ballans)", re.I), "balans"),
+    (re.compile(r"\b(?:paktet|pakte\b|paekt|paketd)", re.I), "paket"),
+]
+
+
+def fix_typos(text):
+    for rx, rep in TYPOS:
+        text = rx.sub(rep, text)
+    return text
+
+
+def _near(a, b):
+    """Damerau-Levenshtein məsafəsi <= 1 (bir hərf səhv/artıq/əskik/yerdəyişmə), eyni uzunluqlu 5-6 simvollu kök üçün."""
+    if a == b:
+        return True
+    la, lb = len(a), len(b)
+    if abs(la - lb) > 1:
+        return False
+    if la == lb:
+        d = [i for i in range(la) if a[i] != b[i]]
+        if len(d) == 1:
+            return True
+        return len(d) == 2 and d[1] == d[0] + 1 and a[d[0]] == b[d[1]] and a[d[1]] == b[d[0]]
+    s, l = (a, b) if la < lb else (b, a)
+    i = 0
+    while i < len(s) and s[i] == l[i]:
+        i += 1
+    return s[i:] == l[i + 1:]
+
+
 RU_NOTE = " (Отвечаю на азербайджанском языке: другие языки пока не поддерживаются.)"
 RU_WORDS = [
     (r"сколько\s+стоит|почем[уы]?|какая\s+цена", " neceye "), (r"цен[аыу]|стоимост\w*|стоит", " qiymet "),
@@ -121,6 +157,19 @@ TRAVEL_VERB = re.compile(r"get(mek|mey|mel|ecey|dim|irem)|ged(irem|ecem|irik|ece
                          r"sefer|seyahet|tetil|komandirovka|yola dus|qalacam|olacam|ziyaret")
 TRAVEL_TROUBLE = re.compile(r"qosula bilm|qosulmur|islemir|isleme|baglanmir|bilmirem|problem|xetasi")
 TRAVEL_PRICE = re.compile(r"\bmb\b|\bgb\b|qiymet|neceye|necedir|manat|\bazn\b|zeng|\bsms\b|tarif|haqqi")
+
+
+DOMESTIC = re.compile(r"\b(?:baki|gence|sumqay|seki\b|sekiy|sekid|lenkeran|mingecevir|sirvan|quba|qebele|xacmaz|zaqatala|"
+                      r"samaxi|sabirabad|salyan|naxcivan|yevlax|agdas|agdam|xirdalan|goygol|xizi|qax\b|"
+                      r"rayon|bolge|olke daxil|azerbaycan daxil|olkede)")
+
+
+def is_domestic(n):
+    """Ölkə daxili məkan (Bakı, Gəncə, rayonlar) var və xarici ölkə/şəhər yoxdur."""
+    if not DOMESTIC.search(n) or re.search(r"xaric", n):
+        return False
+    foreign = [p for p in TRAVEL_PLACES if p != "bakidan kenar"]
+    return not any(re.search(r"\b" + re.escape(p), n) for p in foreign)
 
 
 def is_travel(n):
@@ -207,10 +256,44 @@ class Bot:
     def __init__(self, base=BASE):
         self.base = base
         self.index = Retriever(optional=True)
+        # lüğət: bilik bazasındakı sözlərin 5 simvollu kökləri (səhv yazılmış sözləri düzəltmək üçün)
+        self.stems = {w[:5] for r in self.index.rows.values()
+                      for w in re.findall(r"[^\W\d_]+", normalize(r["text"] + " " + r.get("title", ""))) if len(w) >= 5}
+        extra = ("rominq", "balans", "tarif", "paket", "internet", "odenis", "yukleme", "hesab", "xidmet",
+                 "destek", "operator", "qosulma", "baglanib", "deyismek", "pulqabi", "wallet", "xaricde")
+        self.freq = collections.Counter(w for r in self.index.rows.values()
+                                        for w in re.findall(r"[^\W\d_]+", normalize(r["text"] + " " + r.get("title", "")))
+                                        if len(w) >= 5)
+        for w in extra:
+            self.freq[w] += 50
+        self.words = set(self.freq)
+        self.stems |= {w[:5] for w in extra}
         self.cache = collections.OrderedDict()
         self.sessions = collections.OrderedDict()
         self.locks = collections.defaultdict(threading.RLock)
         self.glock = threading.RLock()
+
+    def fuzzy_fix(self, text):
+        """Səhv yazılmış sözü ən yaxın bilinən sözün kökünə düzəldir (yalnız aydın, tək namizəd olduqda)."""
+        out, changed = [], False
+        for tok in re.split(r"(\W+)", text):
+            n = normalize(tok)
+            if len(n) >= 5 and n.isalpha() and n[:5] not in self.stems:
+                # qısa söz bütöv, uzun (şəkilçili) söz 6 simvolluq kökü ilə lüğətə tutuşdurulur
+                cand = set()
+                for k in (n, n[:-1], n[:-2]):  # son 1-2 hərf şəkilçi ola bilər (blansm = balansım)
+                    if len(k) < 5:
+                        continue
+                    key = k if len(k) <= 7 else k[:6]
+                    cand = {w for w in self.words if _near(key, w if len(k) <= 7 else w[:6])}
+                    if cand:
+                        break
+                top = sorted(cand, key=lambda x: -self.freq[x])
+                if top and (len(top) == 1 or self.freq[top[0]] >= 3 * self.freq[top[1]]):  # aydın qalib
+                    w = top[0]
+                    tok, changed = (w if len(n) <= 7 else w[:6] + n[6:]), True
+            out.append(tok)
+        return "".join(out) if changed else None
 
     # ---- giriş nöqtəsi
     def answer(self, turn):
@@ -225,12 +308,26 @@ class Bot:
                 self.sessions.move_to_end(key[0])
             try:
                 t0 = time.time()
-                result = self.respond(dict(turn, message=turn["message"][:4000]), state)
+                msg = fix_typos(turn["message"][:4000])
+                snap = copy.deepcopy(state)
+                result = self.respond(dict(turn, message=msg), state)
+                if result["reply"] == self.out_of_scope()["reply"] or not result["source_ids"] \
+                        or result["reply"].startswith("Sualınızı dəqiqləşdirin"):
+                    # bot mövzunu tanımadı: səhv yazılmış sözləri lüğətə görə düzəldib yenidən cəhd et
+                    fixed = self.fuzzy_fix(msg)
+                    if fixed:
+                        st2 = copy.deepcopy(snap)
+                        r2 = self.respond(dict(turn, message=fixed), st2)
+                        if r2["reply"] != result["reply"] and r2["reply"] != self.out_of_scope()["reply"] \
+                                and not r2["reply"].startswith("Sualınızı dəqiqləşdirin"):
+                            state.clear()
+                            state.update(st2)
+                            result = r2
                 if CYRILLIC.search(turn["message"].casefold()):
                     result = reply(result["reply"] + RU_NOTE, *result["source_ids"])
                 # Cavabın mətnini LLM təbii dildə yazır. Qərar, rəqəmlər və mənbələr kodda qalır, mətn
                 # yoxlamadan keçməzsə və ya vaxt çatmazsa şablon cavab verilir. Ümumi vaxt büdcəsi: 2,6 san.
-                left = float(os.getenv("HP_BUDGET", "2.6")) - (time.time() - t0)
+                left = float(os.getenv("HP_BUDGET", "2.5")) - (time.time() - t0)
                 if left >= 0.7:
                     text = llm.rephrase(turn["message"], result["reply"], state.get("history", [])[-3:-1],
                                         timeout=min(float(os.getenv("LLM_REPHRASE_TIMEOUT", "2.0")), left))
@@ -334,6 +431,12 @@ class Bot:
         buy = ((bool(words & BUY) or bool(re.search(r"aktiv et\b|aktiv edin|aktivles\w*", n))) and "bilmirem" not in words and not re.search(r"ala bil", n)) or feasibility
         if buy and gb is None and not re.search(r"paket|internet|hefte|\bmb\b|\bgb\b", n):
             buy = False
+
+        # daxili səfər + rominq: ölkə daxilində rominq lazım deyil
+        if re.search(r"romin", n) and is_domestic(n):
+            return reply("Rominq xaricdə mobil xidmətlərdən istifadə üçündür. Azərbaycan daxilində (Bakı, Gəncə, "
+                         "rayonlar və s.) səfər üçün rominqi ayrıca aktivləşdirmək lazım deyil. Xaricə getməyi "
+                         "planlayırsınızsa, ölkəni yazın: səfərdən əvvəl nə etməli olduğunuzu deyim.", "ROAM-01")
 
         # "ən ucuz tarif / plan" sualı: əsas tariflərin qiymətlərini müqayisə et (paket və tarif dəyişmə sualları deyil)
         if re.search(r"ucuz|ser[fg]eli|en az pul", n) and re.search(r"\b(tarif|plan)\w*", n) \
