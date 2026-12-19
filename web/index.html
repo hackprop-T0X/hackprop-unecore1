@@ -18,6 +18,7 @@
     .receipt dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 14px}.receipt dt{color:var(--muted)}.receipt dd{margin:0;text-align:right;font-weight:600}
     .receipt .rid{margin-top:8px;font-size:11.5px;color:var(--muted);word-break:break-all}
     .speak{margin-left:8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:8px}.speak:hover,.speak[aria-pressed="true"]{color:var(--brand-text);background:var(--brand-tint)}.speak[hidden]{display:none}
+    .receipt .rdl{margin-top:10px;border:1px solid var(--brand);background:transparent;color:var(--brand-text);border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer}.receipt .rdl:hover{background:var(--brand-tint)}
   </style>
 </head>
 <body>
@@ -58,11 +59,11 @@
     };
 
     const RX = {
-      az:{alertPack:(p,u,l)=>`${p} paketinizin ${u}%-i istifadə olunub, təxminən ${l}% qalıb.`,alertBlocked:"Xəttiniz birtərəfli bağlıdır: gedən zəng və SMS məhduddur.",alertAction:"Yeni paket",alertMessage:"Əlavə internet paketi almaq istəyirəm",speak:"🔊 Oxu",speakStop:"⏹ Dayandır",
+      az:{alertPack:(p,u,l)=>`${p} paketinizin ${u}%-i istifadə olunub, təxminən ${l}% qalıb.`,alertBlocked:"Xəttiniz birtərəfli bağlıdır: gedən zəng və SMS məhduddur.",alertAction:"Yeni paket",alertMessage:"Əlavə internet paketi almaq istəyirəm",speak:"🔊 Oxu",speakStop:"⏹ Dayandır",rDownload:"⬇ PDF yüklə",rDate:"Tarix",rBrand:"Azercell · Alış qəbzi",rNote:"Test rejimi: ödənişlər simulyasiya olunur, real pul tutulmur.",
           receiptTitle:"Qəbz",rPack:"Paket",rDays:"Müddət",rMobile:"Mobil balansdan",rWallet:"Pulqabından",rTotal:"Cəmi",rId:"Qəbz nömrəsi",days:n=>`${n} gün`},
-      ru:{alertPack:(p,u,l)=>`Пакет ${p} использован на ${u}%, осталось около ${l}%.`,alertBlocked:"Линия закрыта в одну сторону: исходящие звонки и SMS ограничены.",alertAction:"Новый пакет",alertMessage:"Хочу купить дополнительный интернет-пакет",speak:"🔊 Озвучить",speakStop:"⏹ Стоп",
+      ru:{alertPack:(p,u,l)=>`Пакет ${p} использован на ${u}%, осталось около ${l}%.`,alertBlocked:"Линия закрыта в одну сторону: исходящие звонки и SMS ограничены.",alertAction:"Новый пакет",alertMessage:"Хочу купить дополнительный интернет-пакет",speak:"🔊 Озвучить",speakStop:"⏹ Стоп",rDownload:"⬇ Скачать PDF",rDate:"Дата",rBrand:"Azercell · Квитанция о покупке",rNote:"Тестовый режим: платежи симулируются, реальные деньги не списываются.",
           receiptTitle:"Квитанция",rPack:"Пакет",rDays:"Срок",rMobile:"С мобильного баланса",rWallet:"Из кошелька",rTotal:"Итого",rId:"Номер квитанции",days:n=>`${n} дн.`},
-      en:{alertPack:(p,u,l)=>`Your ${p} pack is ${u}% used, about ${l}% left.`,alertBlocked:"Your line is blocked one way: outgoing calls and SMS are limited.",alertAction:"New pack",alertMessage:"I want to buy an extra internet pack",speak:"🔊 Read aloud",speakStop:"⏹ Stop",
+      en:{alertPack:(p,u,l)=>`Your ${p} pack is ${u}% used, about ${l}% left.`,alertBlocked:"Your line is blocked one way: outgoing calls and SMS are limited.",alertAction:"New pack",alertMessage:"I want to buy an extra internet pack",speak:"🔊 Read aloud",speakStop:"⏹ Stop",rDownload:"⬇ Download PDF",rDate:"Date",rBrand:"Azercell · Purchase receipt",rNote:"Test mode: payments are simulated, no real money is charged.",
           receiptTitle:"Receipt",rPack:"Pack",rDays:"Duration",rMobile:"From mobile balance",rWallet:"From wallet",rTotal:"Total",rId:"Receipt no.",days:n=>`${n} days`}
     };
     const rx=key=>(RX[language]&&RX[language][key])||RX.az[key];
@@ -104,13 +105,55 @@
       return button;
     }
     if(canSpeak){speechSynthesis.addEventListener("voiceschanged",refreshSpeak);window.addEventListener("pagehide",()=>speechSynthesis.cancel())}
+    function receiptPdf(r){
+      // Qəbz canvas-a çəkilir (bütün Azərbaycan hərfləri düzgün çıxır), JPEG kimi sadə PDF səhifəsinə yazılır.
+      const W=1200,H=840,canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+      const c=canvas.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,W,H);
+      const font=weight=>`${weight} 34px "Segoe UI", Arial, sans-serif`;
+      c.fillStyle="#702BAA";c.fillRect(0,0,W,110);
+      c.fillStyle="#fff";c.font=`700 52px "Segoe UI", Arial, sans-serif`;c.textBaseline="middle";c.fillText("azercell.",60,56);
+      c.font=font(400);c.textAlign="right";c.fillText(rx("rBrand"),W-60,56);c.textAlign="left";
+      c.fillStyle="#24212a";c.font=`700 46px "Segoe UI", Arial, sans-serif`;c.fillText(rx("receiptTitle").toUpperCase(),60,190);
+      const rows=[["rPack",r.title],["rDays",r.days!==undefined&&r.days!==null?rx("days")(r.days):""],["rMobile",r.mobile],["rWallet",r.wallet],["rTotal",r.total],["rDate",new Date().toLocaleString(language==="az"?"az-AZ":language==="ru"?"ru-RU":"en-GB")]];
+      let y=270;
+      for(const [key,value] of rows){
+        c.fillStyle="#6b6672";c.font=font(400);c.textAlign="left";c.fillText(rx(key),60,y);
+        c.fillStyle=key==="rTotal"?"#702BAA":"#24212a";c.font=font(key==="rTotal"?700:600);c.textAlign="right";c.fillText(String(value),W-60,y);
+        c.strokeStyle="#e6e1ea";c.lineWidth=2;c.beginPath();c.moveTo(60,y+34);c.lineTo(W-60,y+34);c.stroke();y+=78;
+      }
+      c.textAlign="left";c.fillStyle="#24212a";c.font=font(400);c.fillText(`${rx("rId")}: ${r.id}`,60,y+20);
+      c.fillStyle="#6b6672";c.font=`400 26px "Segoe UI", Arial, sans-serif`;c.fillText(rx("rNote"),60,H-50);
+      const b64=canvas.toDataURL("image/jpeg",0.92).split(",")[1],bin=atob(b64),jpg=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);
+      const enc=new TextEncoder(),chunks=[],offsets=[];let size=0;
+      const push=data=>{const bytes=typeof data==="string"?enc.encode(data):data;chunks.push(bytes);size+=bytes.length};
+      const obj=(n,body)=>{offsets[n]=size;push(`${n} 0 obj\n`);push(body);push("\nendobj\n")};
+      const PW=400,PH=280,content=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+      push("%PDF-1.4\n");
+      obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+      obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+      obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+      offsets[4]=size;push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);push(jpg);push("\nendstream\nendobj\n");
+      obj(5,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+      const xref=size;let table=`xref\n0 6\n0000000000 65535 f \n`;
+      for(let n=1;n<=5;n++)table+=String(offsets[n]).padStart(10,"0")+" 00000 n \n";
+      push(table+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+      const out=new Uint8Array(size);let at=0;for(const chunk of chunks){out.set(chunk,at);at+=chunk.length}
+      return out;
+    }
+    function downloadReceipt(r){
+      const blob=new Blob([receiptPdf(r)],{type:"application/pdf"}),url=URL.createObjectURL(blob);
+      const link=document.createElement("a");link.href=url;link.download=`qebz-${String(r.id).replace(/[^\w-]/g,"")}.pdf`;document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+    }
     function makeReceipt(r){
       const card=document.createElement("div");card.className="receipt";
       const head=document.createElement("h4");head.textContent=rx("receiptTitle");card.append(head);
       const dl=document.createElement("dl");
       const add=(k,v)=>{const dt=document.createElement("dt");dt.textContent=rx(k);const dd=document.createElement("dd");dd.textContent=String(v);dl.append(dt,dd)};
       add("rPack",r.title);if(r.days!==undefined&&r.days!==null)add("rDays",rx("days")(r.days));add("rMobile",r.mobile);add("rWallet",r.wallet);add("rTotal",r.total);
-      card.append(dl);const id=document.createElement("div");id.className="rid";id.textContent=`${rx("rId")}: ${r.id}`;card.append(id);return card;
+      card.append(dl);const id=document.createElement("div");id.className="rid";id.textContent=`${rx("rId")}: ${r.id}`;card.append(id);
+      const download=document.createElement("button");download.type="button";download.className="rdl";download.textContent=rx("rDownload");download.addEventListener("click",()=>downloadReceipt(r));card.append(download);return card;
     }
     let language = readLanguage();
     let messages = [];
