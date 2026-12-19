@@ -14,6 +14,8 @@ from assistant import ADDONS, Bot, azn, pack_text
 from hp_client import BASE, request
 
 HERE = Path(__file__).resolve().parent
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+       "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 FIXTURES = ["standard", "split", "exact", "wallet", "low", "blocked", "weekly", "offline",
             "used94", "used95", "reject_once", "lost_once"]
 
@@ -36,6 +38,7 @@ def make_handler(bot, base):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             try:
                 self.wfile.write(body)
@@ -57,6 +60,10 @@ def make_handler(bot, base):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(page)))
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Referrer-Policy", "no-referrer")
+                self.send_header("X-Frame-Options", "DENY")
+                self.send_header("Content-Security-Policy", CSP)
                 self.end_headers()
                 self.wfile.write(page)
             elif self.path == "/healthz":
@@ -75,7 +82,10 @@ def make_handler(bot, base):
                 try:
                     return self.send_json(bot.answer(msg))
                 except Exception:
-                    return self.send_error(500)
+                    # Gözlənilməz xəta: hesaba toxunulmur, istifadəçiyə aydın cavab verilir (HTTP 200).
+                    return self.send_json({"reply": "Texniki xəta baş verdi. Hesaba toxunulmadı. Bir az sonra "
+                                                    "yenidən cəhd edin və ya dəstəyə müraciət edin.",
+                                           "source_ids": ["SUP-01"]})
             if self.path == "/ui/turn":
                 return self.ui_turn(msg)
             if self.path == "/ui/start":

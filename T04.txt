@@ -1,4 +1,4 @@
-﻿team=T04
+team=T04
 name=UneCore
 url=https://hackprop-unecore.fly.dev/chat
 build=T04.zip

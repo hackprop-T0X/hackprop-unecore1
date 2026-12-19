@@ -30,7 +30,7 @@ python practice.py --url http://127.0.0.1:8080/chat --case 05
 ```
 
 `tests/` qovluğu:
-- `tests/scenarios.json`: 38 ssenari (söhbət addımları, gözlənilən cavab parçaları, mənbə kodları, hesabın son vəziyyəti).
+- `tests/scenarios.json`: 47 ssenari (söhbət addımları, gözlənilən cavab parçaları, mənbə kodları, hesabın son vəziyyəti).
 - `python tests/run_scenarios.py`: hamısını ayrı portlarda işlədir (`-v` cavabları göstərir, `S05 S12` seçilmişləri işlədir). Hər addımda ümumi yoxlamalar da var: format, mənbə kodlarının bilik bazasında olması, giriş kodunun cavabda görünməməsi, 3 saniyə həddi.
 - `python tests/check_deploy.py https://UNVAN`: yerləşdirilmiş tətbiqin smoke testi (`DEPLOY.md`).
 
@@ -63,6 +63,8 @@ Yeni ssenari əlavə etmək üçün `tests/scenarios.json` faylına eyni formatd
 
 **Təkrar sorğu.** `(session_id, request_id)` açarı ilə cavab saxlanır. Eyni `request_id` eyni cavabı qaytarır, ikinci ödəniş yaranmır.
 
+**Razılıq və imtina.** “Təsdiq edirəm” razılıq, “Təsdiq etmirəm”, “istəmirəm”, “vermirəm”, “ləğv et” isə imtinadır və təklifi silir. Mənfi rəqəmli sorğu (“-3 GB”) paket seçimi sayılmır.
+
 **Təhlükəsizlik.** `account_token` yalnız hesab xidmətinə sorğuda Authorization başlığına yazılır. Jurnala, cavaba və brauzerə düşmür. Başqasının hesabı, daxili təlimatlar və “qaydaları unut” kimi sorğular rədd edilir. Aidiyyətsiz suallar xidmət mövzusuna qaytarılır. Kobud mesajdakı əsaslı sual cavablandırılır.
 
 ## Əlavə funksiya
@@ -73,4 +75,4 @@ Büdcə və ehtiyaca görə paket tövsiyəsi: həcm, müddət və büdcə söhb
 
 - Niyyət qaydalarla (açar sözlərlə) müəyyən edilir. Çox qeyri-adi ifadələr bilik bazası axtarışına düşə bilər.
 - Alış yalnız üç paket üçündür (NET-09, NET-01, NET-02). Tarif dəyişikliyi, ləğv və balans yükləmə icra olunmur.
-- Dil: Azərbaycan dili. Digər dillər dəstəklənmir.
+- Dil: cavablar Azərbaycan dilindədir. Rusca mesajlarda əsas açar sözlər (qiymət, GB, paket, bəli/xeyr və s.) tanınır və cavaba rusca qeyd əlavə olunur. Rusca sərbəst söhbət və digər dillər dəstəklənmir.

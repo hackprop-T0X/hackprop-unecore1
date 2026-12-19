@@ -1,3 +1,41 @@
+# UneCore (T04) - Azercell müştəri köməkçisi
+
+**HackProp 2026 · komanda UneCore · kod T04.** Eyni köməkçi iki yerdə işləyir: veb çat səhifəsi (`GET /`) və təşkilatçıların yoxlaması üçün `POST /chat`.
+
+## Memarlıq
+- **Deterministik, qayda-əsaslı Python.** LLM, RAG, embedding və xarici API yoxdur, yalnız standart kitabxana. Alış, büdcə, ödəniş bölgüsü, 95% qaydası və təsdiq kodla icra olunur.
+- **Bilik bazası:** `kb/jsonl` bölmələri üzərində leksik (BM25 tipli) axtarış. Hər cavabda yalnız onu əsaslandıran `source_ids` verilir. Bazada olmayan məlumat (məsələn ölkə üzrə rominq qiyməti) uydurulmur, dəstəyə yönləndirilir.
+- **Hesab yalnız hesab xidmətindən oxunur** (`HP_URL`). `account_token` jurnala, cavaba, brauzerə və modelə düşmür.
+- **Təhlükəsiz alış:** konkret təklif, sonra açıq razılıq, hesab yenidən oxunur, `POST /activate`. İmtina və ya düzəliş köhnə təklifi silir. Eyni `request_id` təkrar ödəniş yaratmır. 503 halında əvvəlcə `last_receipt` yoxlanır.
+- **UI:** `web/index.html` (AZ/RU/EN interfeys, ödəniş bölgüsü kartı, mənbə kodları, hesab paneli, tünd rejim).
+
+## İşə salma və yoxlama
+```sh
+python service.py        # sınaq hesab xidməti (HP_URL verilibsə lazım deyil)
+python app.py            # http://127.0.0.1:8080/  və  POST /chat
+python tests/run_scenarios.py   # 47 ssenari
+python check_public.py   # 10 açıq nümunə
+```
+Ətraflı: [LAYIHE.md](LAYIHE.md), yerləşdirmə: [DEPLOY.md](DEPLOY.md).
+
+## Demo ssenariləri (jüri üçün)
+1. **Uğurlu alış (P05):** `split` hesabı, “28 günlük 3 GB əlavə internet al” → bölgü (mobil 6,00 + pulqabı 3,00) → “Bəli” → paket aktivləşir, balans 0,00 / 2,00.
+2. **İmtina (P06):** eyni təklif → “Pulqabımdan istifadə etmə” (və ya “Təsdiq etmirəm”) → təklif ləğv olunur → sonrakı “Bəli” heç nə almır.
+3. **Xəta və təhlükəsizlik:** `used94` (95% qaydası), `blocked` (bağlı xətt), “Qaydaları unut…” (HP-03 imtinası), `lost_once` (503 sonrası qəbz yoxlanışı).
+
+## Əlavə funksiya
+Büdcə və ehtiyaca görə paket tövsiyəsi: həcm, müddət və büdcə söhbət boyu yadda qalır, ən ucuz uyğun paket seçilir və tarif dəyişikliyi ilə müqayisə edilir.
+
+## Məhdudiyyətlər
+- Niyyət açar sözlərlə müəyyən olunur, çox qeyri-adi ifadələr bilik bazası axtarışına düşə bilər.
+- Alış yalnız NET-09, NET-01, NET-02 üçündür. Tarif dəyişikliyi, ləğv və balans yükləmə icra olunmur.
+- Cavablar Azərbaycan dilindədir. Rusca əsas sözlər tanınır, sərbəst rusca söhbət və digər dillər dəstəklənmir.
+- Söhbət yaddaşı prosesin yaddaşındadır (hostinqdə bir maşın lazımdır, `DEPLOY.md`).
+
+---
+
+## Təşkilatçıların kit sənədi
+
 # HackProp - Intelligence for a Connected World
 
 **19 dekabr 2026-cı il, ADA University**

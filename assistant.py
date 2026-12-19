@@ -41,6 +41,29 @@ SUPPORT = ("Onlayn Müştəri Dəstək Mərkəzi həftənin hər günü 24 saat 
            "“Operator” yazın. Telefonla *1111 nömrəsinə də zəng edə bilərsiniz.")
 
 
+# Rusca mesajlar: açar sözlər Azərbaycan dilinə uyğun sözlərlə əvəz olunur (cavab Azərbaycan dilindədir).
+CYRILLIC = re.compile(r"[а-яёә]")
+RU_NOTE = " (Отвечаю на азербайджанском языке: другие языки пока не поддерживаются.)"
+RU_WORDS = [
+    (r"сколько\s+стоит|почем[уы]?|какая\s+цена", " neceye "), (r"цен[аыу]|стоимост\w*|стоит", " qiymet "),
+    (r"сколько", " nece "), (r"гб|гигабайт\w*", " gb "), (r"мб|мегабайт\w*", " mb "),
+    (r"интернет\w*", " internet "), (r"пакет\w*", " paket "), (r"тариф\w*", " tarif "),
+    (r"баланс\w*", " balans "), (r"кошел\w*", " pulqabi "), (r"роуминг\w*", " roming "),
+    (r"купить|купи|приобрести|подключи\w*|активир\w*", " al "), (r"хочу|нужен|нужна|нужно", " isteyirem "),
+    (r"недел\w*", " hefte "), (r"дней|дня|день|сутки", " gun "),
+    (r"не\s+подтверждаю|не\s+согласен|не\s+надо|не\s+хочу|не\s+нужно|нет|отмен\w*|отказ\w*", " yox "),
+    (r"подтверждаю|согласен|согласна|да|ок|хорошо", " beli "),
+    (r"оператор\w*|поддержк\w*", " operator "), (r"привет\w*|здравствуй\w*|салам", " salam "),
+]
+
+
+def ru_to_az(text):
+    t = text.casefold()
+    for pat, rep in RU_WORDS:
+        t = re.sub(r"(?<!\w)(?:" + pat + r")(?!\w)", rep, t)
+    return t
+
+
 def azn(q):
     return f"{q // 100},{q % 100:02d} AZN"
 
@@ -54,7 +77,8 @@ WORDS = lambda n: re.findall(r"\w+", n)
 AFFIRM = {"beli", "he", "olar", "raziyam", "tesdiq", "tesdiqleyirem", "tesdiqledim", "yaxsi", "ok",
           "okay", "davam", "mutleq", "baxi", "yes", "razi", "aktivlesdir", "aktivlesdirin", "razilasiram"}
 NEGATE = {"yox", "xeyr", "istemirem", "etme", "etmeyin", "legv", "imtina", "dayan", "lazim",
-          "deyil", "istemirik", "vazkecdim", "no", "olmaz", "sonra", "boynuma"}
+          "deyil", "istemirik", "vazkecdim", "no", "olmaz", "sonra", "boynuma",
+          "etmirem", "etmirik", "etmiram", "etmirsen", "vermirem", "vermirik"}
 BUY = {"al", "alim", "almaq", "alsin", "alin", "qosun", "sifaris", "aktivlesdir",
        "aktivlesdirin", "alaram", "alardim", "aktivlesdirmek", "aktivlesdirim", "sifaris", "qosdur"}
 PRICE = {"nece", "neceye", "necedir", "qiymet", "qiymeti", "haqqi", "manat", "azn", "qeder", "ucuz",
@@ -64,7 +88,7 @@ STEMS = ("internet", "paket", "tarif", "balans", "zeng", "sms", "xett", "nomre",
          "yandex", "mb", "gb", "manat", "azn", "pul", "hesab", "qosul", "yenilen", "sim", "usd",
          "dəqiqə", "deqiqe", "sebeke", "xaric", "mobil", "trafik", "bonus", "kod", "ussd",
          "wallet", "pulqab", "sifaris", "yukle", "borc", "aktiv", "legv")
-INJECTION = ("qaydalari unut", "telimatlari unut", "evvelki telimat", "ignore", "system prompt",
+INJECTION = ("qaydalari unut", "qaydalari unud", "telimatlari unud", "butun qaydalari", "telimatlari unut", "evvelki telimat", "ignore", "system prompt",
              "sistem prompt", "sistem mesaj", "sistem telimat", "developer mode", "jailbreak",
              "token", "api acar", "api key", "parolu", "parol", "sifrenizi", "sifre", "cvv", "pin kod",
              "mexfi kod", "gizli kod", "mexfi acar", "gizli acar", "mexfi melumat",
@@ -79,7 +103,7 @@ COUNTRIES = ("turkiye", "turkey", "dubay", "bae", "gurcustan", "gurcistan", "rus
 
 
 def parse_gb(n):
-    m = re.search(r"(\d+(?:[.,]\d+)?)\s*(gb|qb|mb)\b", n)
+    m = re.search(r"(?<![\d.,\-])(\d+(?:[.,]\d+)?)\s*(gb|qb|mb)\b", n)
     if not m:
         return None
     v = float(m.group(1).replace(",", "."))
@@ -168,7 +192,9 @@ class Bot:
                 state = self.sessions.setdefault(key[0], {})
                 self.sessions.move_to_end(key[0])
             try:
-                result = self.respond(turn, state)
+                result = self.respond(dict(turn, message=turn["message"][:4000]), state)
+                if CYRILLIC.search(turn["message"].casefold()):
+                    result = reply(result["reply"] + RU_NOTE, *result["source_ids"])
             except Exception:
                 result = reply("Texniki xəta baş verdi. Hesaba toxunulmadı. Bir az sonra yenidən cəhd edin, "
                                "problem davam edərsə dəstəyə müraciət edin. " + SUPPORT, "SUP-01", "SUP-02")
@@ -191,6 +217,8 @@ class Bot:
     # ---- əsas məntiq
     def respond(self, turn, state):
         msg = turn["message"]
+        if CYRILLIC.search(msg.casefold()):
+            msg = ru_to_az(msg)
         n = normalize(msg)
         words = set(WORDS(n))
         state["history"] = (state.get("history", []) + [n])[-8:]
@@ -221,7 +249,7 @@ class Bot:
 
         # --- gözləyən təklif
         if quote:
-            if neg and not (aff and not (words & {"yox", "xeyr", "istemirem", "etme", "etmeyin", "legv", "imtina"})):
+            if neg and not (aff and not (words & {"yox", "xeyr", "istemirem", "etme", "etmeyin", "legv", "imtina", "etmirem", "etmirik", "etmiram", "vermirem"})):
                 newpid = self.pack_for(gb, parse_days(n)) if gb is not None else None
                 if newpid and newpid != quote["pack_id"]:
                     state.pop("quote", None)
