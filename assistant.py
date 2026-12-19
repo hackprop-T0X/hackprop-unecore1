@@ -325,6 +325,7 @@ class Bot:
                 self.sessions.move_to_end(key[0])
             try:
                 t0 = time.time()
+                turn = dict(turn, t_end=t0 + float(os.getenv("HP_BUDGET", "2.2")))  # bütün LLM çağırışları üçün ümumi son vaxt
                 msg = fix_typos(turn["message"][:4000])
                 snap = copy.deepcopy(state)
                 result = self.respond(dict(turn, message=msg), state)
@@ -344,10 +345,10 @@ class Bot:
                     result = reply(result["reply"] + RU_NOTE, *result["source_ids"])
                 # Cavabın mətnini LLM təbii dildə yazır. Qərar, rəqəmlər və mənbələr kodda qalır, mətn
                 # yoxlamadan keçməzsə və ya vaxt çatmazsa şablon cavab verilir. Ümumi vaxt büdcəsi: 2,6 san.
-                left = float(os.getenv("HP_BUDGET", "2.8")) - (time.time() - t0)
+                left = float(os.getenv("HP_BUDGET", "2.2")) - (time.time() - t0)
                 if left >= 0.7:
                     text = llm.rephrase(turn["message"], result["reply"], state.get("history", [])[-3:-1],
-                                        timeout=min(float(os.getenv("LLM_REPHRASE_TIMEOUT", "2.4")), left))
+                                        timeout=min(float(os.getenv("LLM_REPHRASE_TIMEOUT", "1.8")), left))
                     if text:
                         result = reply(text, *result["source_ids"])
             except Exception:
@@ -1062,7 +1063,13 @@ class Bot:
     def llm_route(self, turn, state):
         """Ehtiyat qat: qaydalar mövzu tapmayanda model yalnız marşrut və axtarış sorğusu seçir.
         Cavabı kod bilik bazasından qurur. Hesab məlumatı və giriş kodu modelə verilmir."""
-        route = llm.classify(turn["message"], state.get("history", [])[-3:-1])
+        limit = None
+        if turn.get("t_end"):
+            left = turn["t_end"] - time.time()
+            if left < 1.0:
+                return None  # cavabın yazılması üçün də vaxt qalmalıdır: marşrut sorğusu atlanır
+            limit = min(float(os.getenv("LLM_TIMEOUT", "1.1")), left * 0.5)
+        route = llm.classify(turn["message"], state.get("history", [])[-3:-1], timeout=limit)
         if not route or route["route"] == "rules":
             return None
         if route["route"] == "roaming_travel":
