@@ -199,7 +199,7 @@ def _call(system, user, max_tokens, timeout):
     url = os.getenv("LLM_BASE_URL", DEFAULT_BASE).rstrip("/") + "/v1/messages"
     headers = {"content-type": "application/json", "x-api-key": os.environ["ANTHROPIC_API_KEY"],
                "anthropic-version": "2023-06-01"}
-    limit = timeout if timeout is not None else float(os.getenv("LLM_TIMEOUT", "1.3"))
+    limit = timeout if timeout is not None else float(os.getenv("LLM_TIMEOUT", "2.0"))
     box = []
 
     def call():
@@ -217,9 +217,18 @@ def _call(system, user, max_tokens, timeout):
         except (OSError, ValueError, http.client.HTTPException, AttributeError) as e:
             last_debug = type(e).__name__
 
-    worker = threading.Thread(target=call, daemon=True)
-    worker.start()
-    worker.join(limit)
+    # Yavaş cavabın quyruğunu kəsmək üçün: ilk zəng hedge saniyədə cavab verməyibsə, eyni sorğu ikinci dəfə paralel
+    # göndərilir və ilk gələn cavab götürülür (hər ikisi ümumi vaxt həddi ilə məhdudlaşır).
+    hedge = float(os.getenv("LLM_HEDGE", "1.1"))
+    first = threading.Thread(target=call, daemon=True)
+    first.start()
+    first.join(min(hedge, limit) if hedge > 0 else limit)
+    if not box and first.is_alive() and hedge > 0 and limit > hedge + 0.3:
+        second = threading.Thread(target=call, daemon=True)
+        second.start()
+        end = time.time() + (limit - hedge)
+        while not box and (first.is_alive() or second.is_alive()) and time.time() < end:
+            time.sleep(0.02)
     stats["calls"] += 1
     stats["ok"] += bool(box)
     return box[0] if box else None

@@ -140,6 +140,7 @@ def main():
             dt = time.time() - t0
             check(f"xəta rejimi {mode}: əvvəlki cavab, 3 san.-dən tez", "Neçə GB" in r["reply"] and dt < 3.0,
                   (r["reply"][:50], round(dt, 2)))
+        time.sleep(14)  # yavaş rejimdə növbədə qalan sorğular (mock tək axınlıdır) bitsin
         MODE["v"] = "ok"
 
         # 3b. model cavabının formatı: izahat, kod çərçivəsi, kəsilmiş JSON, boş sorğu
@@ -182,7 +183,7 @@ def main():
         r1, _ = ask("split", ["28 günlük 3 GB əlavə internet al."])
         r2, rep = ask("split", ["28 günlük 3 GB əlavə internet al.", "Bəli, aktiv et."])
         routed = [x for x in SEEN if not json.loads(x["body"])["system"].startswith("You write the final reply")]
-        check("alış axını: marşrut modeli çağırılmır, 1 alış", not routed and rep["purchases"] == 1, (len(routed), rep["purchases"]))
+        check("alış axını: marşrut modeli çağırılmır, 1 alış", not routed and rep["purchases"] == 1, (len(routed), rep["purchases"], [json.loads(x["body"])["messages"][0]["content"][:90] for x in routed]))
         check("alış axını: təklif cavabı LLM mətnidir və məbləğlər saxlanılıb",
               r1["reply"].startswith("Əlbəttə") and all(x in r1["reply"] for x in ("9,00", "6,00", "3,00")) and "Təsdiq" in r1["reply"], r1["reply"][:150])
         check("alış axını: uğur cavabında nəticə rəqəmləri var", "aktivləşdirildi" in r2["reply"] and "2,00" in r2["reply"], r2["reply"][:150])
