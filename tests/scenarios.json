@@ -1534,5 +1534,58 @@
   "expect": {
    "purchases": 0
   }
+ },
+ {
+  "id": "S58",
+  "title": "Büdcə müqayisəsi: balansa görə çatan və çatmayan paketlər, razılıqdan sonra yalnız təklif",
+  "fixture": "split",
+  "steps": [
+   {
+    "say": "Nə alım?",
+    "reply_has": [
+     "Balansınız: mobil 6,00 AZN + pulqabı 5,00 AZN = 11,00 AZN",
+     "çatmır: 6 GB"
+    ],
+    "sources_include": [
+     "NET-09",
+     "NET-01",
+     "NET-02"
+    ]
+   },
+   {
+    "say": "Bəli",
+    "reply_has": [
+     "Təsdiq"
+    ],
+    "sources_include": [
+     "NET-09"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0,
+   "mobile_q": 600,
+   "wallet_q": 500
+  }
+ },
+ {
+  "id": "S59",
+  "title": "Büdcə müqayisəsi: balans heç birinə çatmır",
+  "fixture": "low",
+  "steps": [
+   {
+    "say": "Hansı paket sərfəlidir?",
+    "reply_has": [
+     "heç birinə çatmır",
+     "0,01 AZN"
+    ],
+    "sources_include": [
+     "NET-09"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0
+  }
  }
 ]

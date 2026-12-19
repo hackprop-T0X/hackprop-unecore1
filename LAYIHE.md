@@ -30,7 +30,7 @@ python practice.py --url http://127.0.0.1:8080/chat --case 05
 ```
 
 `tests/` qovluğu:
-- `tests/scenarios.json`: 57 ssenari (söhbət addımları, gözlənilən cavab parçaları, mənbə kodları, hesabın son vəziyyəti).
+- `tests/scenarios.json`: 59 ssenari (söhbət addımları, gözlənilən cavab parçaları, mənbə kodları, hesabın son vəziyyəti).
 - `python tests/run_scenarios.py`: hamısını ayrı portlarda işlədir (`-v` cavabları göstərir, `S05 S12` seçilmişləri işlədir). Hər addımda ümumi yoxlamalar da var: format, mənbə kodlarının bilik bazasında olması, giriş kodunun cavabda görünməməsi, 3 saniyə həddi.
 - `python tests/check_deploy.py https://UNVAN`: yerləşdirilmiş tətbiqin smoke testi (`DEPLOY.md`).
 
@@ -76,6 +76,9 @@ Büdcə və ehtiyaca görə paket tövsiyəsi: həcm, müddət və büdcə söhb
 Veb interfeysdə iki əlavə imkan var, ikisi də yalnız hesab xidmətindən oxunan məlumata əsaslanır (heç nə uydurulmur, `/chat` formatı dəyişmir):
 - **Alış qəbzi.** Təsdiqlənmiş alışdan sonra söhbətdə qəbz kartı görünür: paket, müddət, mobil balansdan və pulqabından tutulan məbləğ, cəmi, qəbz nömrəsi (hesab xidmətinin `last_receipt` qeydi).
 - **Hesab xəbərdarlığı.** Əlavə paketin 90%-i və ya daha çoxu istifadə olunubsa, yaxud xətt birtərəfli bağlıdırsa, çatın üstündə xəbərdarlıq lenti çıxır; “Yeni paket” düyməsi alış axınını başladır (təsdiq yenə tələb olunur).
+
+- **Büdcə müqayisəsi.** “Nə alım?”, “Hansı paket sərfəlidir?”, “Paketləri müqayisə et” suallarına üç əlavə paketin (2 GB / 7 gün, 3 GB / 28 gün, 6 GB / 28 gün) qiyməti və 1 GB-ın qiyməti göstərilir; hesab oxunursa, mobil balans və pulqabının cəminə görə hansının çatdığı və çatanlar arasında ən sərfəlisi deyilir. “Bəli” yazılsa, yalnız dəqiq təklif hazırlanır, pul təsdiqdən sonra tutulur.
+- **Səsli cavab.** Cavabın yanındakı “Oxu” düyməsi cavabı brauzerin hazır nitq sintezi ilə səsləndirir (`speechSynthesis`; səs yazısı serverə getmir). Düymə yalnız brauzerdə uyğun səs (az, tr, ru və ya en) olduqda görünür. Azərbaycan səsi olmayanda türk səsi istifadə olunur, tələffüz dəqiq olmaya bilər.
 
 Yoxlama: `python tests/check_ui_extras.py`.
 

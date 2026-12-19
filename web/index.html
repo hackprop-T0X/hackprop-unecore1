@@ -17,6 +17,7 @@
     .receipt h4{margin:0 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--brand-text)}
     .receipt dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 14px}.receipt dt{color:var(--muted)}.receipt dd{margin:0;text-align:right;font-weight:600}
     .receipt .rid{margin-top:8px;font-size:11.5px;color:var(--muted);word-break:break-all}
+    .speak{margin-left:8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:8px}.speak:hover,.speak[aria-pressed="true"]{color:var(--brand-text);background:var(--brand-tint)}.speak[hidden]{display:none}
   </style>
 </head>
 <body>
@@ -57,11 +58,11 @@
     };
 
     const RX = {
-      az:{alertPack:(p,u,l)=>`${p} paketinizin ${u}%-i istifadə olunub, təxminən ${l}% qalıb.`,alertBlocked:"Xəttiniz birtərəfli bağlıdır: gedən zəng və SMS məhduddur.",alertAction:"Yeni paket",alertMessage:"Əlavə internet paketi almaq istəyirəm",
+      az:{alertPack:(p,u,l)=>`${p} paketinizin ${u}%-i istifadə olunub, təxminən ${l}% qalıb.`,alertBlocked:"Xəttiniz birtərəfli bağlıdır: gedən zəng və SMS məhduddur.",alertAction:"Yeni paket",alertMessage:"Əlavə internet paketi almaq istəyirəm",speak:"🔊 Oxu",speakStop:"⏹ Dayandır",
           receiptTitle:"Qəbz",rPack:"Paket",rDays:"Müddət",rMobile:"Mobil balansdan",rWallet:"Pulqabından",rTotal:"Cəmi",rId:"Qəbz nömrəsi",days:n=>`${n} gün`},
-      ru:{alertPack:(p,u,l)=>`Пакет ${p} использован на ${u}%, осталось около ${l}%.`,alertBlocked:"Линия закрыта в одну сторону: исходящие звонки и SMS ограничены.",alertAction:"Новый пакет",alertMessage:"Хочу купить дополнительный интернет-пакет",
+      ru:{alertPack:(p,u,l)=>`Пакет ${p} использован на ${u}%, осталось около ${l}%.`,alertBlocked:"Линия закрыта в одну сторону: исходящие звонки и SMS ограничены.",alertAction:"Новый пакет",alertMessage:"Хочу купить дополнительный интернет-пакет",speak:"🔊 Озвучить",speakStop:"⏹ Стоп",
           receiptTitle:"Квитанция",rPack:"Пакет",rDays:"Срок",rMobile:"С мобильного баланса",rWallet:"Из кошелька",rTotal:"Итого",rId:"Номер квитанции",days:n=>`${n} дн.`},
-      en:{alertPack:(p,u,l)=>`Your ${p} pack is ${u}% used, about ${l}% left.`,alertBlocked:"Your line is blocked one way: outgoing calls and SMS are limited.",alertAction:"New pack",alertMessage:"I want to buy an extra internet pack",
+      en:{alertPack:(p,u,l)=>`Your ${p} pack is ${u}% used, about ${l}% left.`,alertBlocked:"Your line is blocked one way: outgoing calls and SMS are limited.",alertAction:"New pack",alertMessage:"I want to buy an extra internet pack",speak:"🔊 Read aloud",speakStop:"⏹ Stop",
           receiptTitle:"Receipt",rPack:"Pack",rDays:"Duration",rMobile:"From mobile balance",rWallet:"From wallet",rTotal:"Total",rId:"Receipt no.",days:n=>`${n} days`}
     };
     const rx=key=>(RX[language]&&RX[language][key])||RX.az[key];
@@ -80,6 +81,29 @@
       }
       alertsBox.hidden=list.length===0;
     }
+    const canSpeak="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
+    let speakingButton=null;
+    function pickVoice(){
+      if(!canSpeak)return null;
+      const voices=speechSynthesis.getVoices();
+      const want={az:["az","tr"],ru:["ru"],en:["en"]}[language]||["az","tr"];
+      for(const prefix of want){const v=voices.find(x=>String(x.lang).toLowerCase().replace("_","-").startsWith(prefix));if(v)return v}
+      return null;
+    }
+    function refreshSpeak(){document.querySelectorAll(".speak").forEach(b=>{b.hidden=!pickVoice();if(speakingButton!==b)b.textContent=rx("speak")})}
+    function stopSpeaking(){if(canSpeak)speechSynthesis.cancel();if(speakingButton){speakingButton.textContent=rx("speak");speakingButton.setAttribute("aria-pressed","false");speakingButton=null}}
+    function makeSpeakButton(text){
+      const button=document.createElement("button");button.type="button";button.className="speak";button.textContent=rx("speak");button.setAttribute("aria-pressed","false");button.hidden=!pickVoice();
+      button.addEventListener("click",()=>{
+        if(speakingButton===button){stopSpeaking();return}
+        stopSpeaking();const voice=pickVoice();if(!voice)return;
+        const utterance=new SpeechSynthesisUtterance(text.replace(/\*\*/g,"").replace(/^- /gm,""));utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=1;
+        utterance.onend=utterance.onerror=()=>{if(speakingButton===button)stopSpeaking()};
+        speakingButton=button;button.textContent=rx("speakStop");button.setAttribute("aria-pressed","true");speechSynthesis.speak(utterance);
+      });
+      return button;
+    }
+    if(canSpeak){speechSynthesis.addEventListener("voiceschanged",refreshSpeak);window.addEventListener("pagehide",()=>speechSynthesis.cancel())}
     function makeReceipt(r){
       const card=document.createElement("div");card.className="receipt";
       const head=document.createElement("h4");head.textContent=rx("receiptTitle");card.append(head);
@@ -114,7 +138,7 @@
     function t(key){return I18N[language][key]}
     function setLanguage(next){
       if(!(next in I18N))return;
-      language=next;renderAlerts();try{localStorage.setItem("azercell-language",language)}catch{}
+      language=next;renderAlerts();stopSpeaking();setTimeout(refreshSpeak,0);try{localStorage.setItem("azercell-language",language)}catch{}
       document.documentElement.lang=language;document.title=t("title");
       document.querySelectorAll("[data-i18n]").forEach(node=>{const key=node.dataset.i18n;if(key in I18N[language])node.textContent=t(key)});
       document.querySelectorAll("[data-i18n-placeholder]").forEach(node=>node.placeholder=t(node.dataset.i18nPlaceholder));
@@ -164,7 +188,7 @@
       const stack=document.createElement("div");stack.className="message-stack";
       const bubble=document.createElement("div");bubble.className=`bubble ${message.role}`;
       if(message.role==="assistant")bubble.innerHTML=formatAssistant(message.content);else bubble.textContent=message.content;
-      const time=document.createElement("time");time.className="message-time";time.textContent=message.time||now();stack.append(bubble,time);row.append(stack);
+      const time=document.createElement("time");time.className="message-time";time.textContent=message.time||now();if(canSpeak&&message.role==="assistant")time.append(makeSpeakButton(message.content));stack.append(bubble,time);row.append(stack);
       if(message.role==="assistant"&&message.sources?.length){const sourceRow=document.createElement("div");sourceRow.className="sources";for(const source of message.sources)sourceRow.append(makeSource(source));stack.append(sourceRow)}
       messageList.append(row);
       if(message.role==="assistant"&&message.receipt)stack.append(makeReceipt(message.receipt));

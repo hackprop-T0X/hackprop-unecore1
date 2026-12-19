@@ -123,6 +123,8 @@ BUY = {"al", "alim", "almaq", "alsin", "alin", "qosun", "sifaris", "aktivlesdir"
        "aktivlesdirin", "alaram", "alardim", "aktivlesdirmek", "aktivlesdirim", "sifaris", "qosdur"}
 PRICE = {"nece", "neceye", "necedir", "qiymet", "qiymeti", "haqqi", "manat", "azn", "qeder", "ucuz",
          "ucuzu", "sergili", "hansi", "tovsiye", "muqayise", "budce", "nedir", "ne"}
+COMPARE = re.compile(r"muqayise|serfeli|ne alim|hansini alim|hansi paketi? (alim|ala bil|lazim|uygun|yaxsi|secim|secmeliyem)|"
+                     r"hansi paket\b|balansima gore|neye catir|neye catar|ne ala bilerem|ne almaq olar")
 STEMS = ("internet", "paket", "tarif", "balans", "zeng", "sms", "xett", "nomre", "romin", "azercell",
          "digimax", "premium", "kart", "odenis", "destek", "operator", "esim", "asan", "kinon",
          "yandex", "mb", "gb", "manat", "azn", "pul", "hesab", "qosul", "yenilen", "sim", "usd",
@@ -518,6 +520,13 @@ class Bot:
         r = self.topic_routes(n, gb)
         if r:
             return r
+        # büdcə müqayisəsi: "nə alım?", "paketləri müqayisə et", "hansı paket sərfəlidir?"
+        if gb is None and days is None and budget is None and COMPARE.search(n) \
+                and not re.search(r"tarif|romin|operator|xett|nomre|esim|\bsim\b", n):
+            r = self.compare(turn, state)
+            if r:
+                return r
+
         # hesabdan oxunan məlumat
         r = self.account_question(turn, n, words)
         if r:
@@ -848,6 +857,40 @@ class Bot:
                      "yoxlayın, internet işlətmirsinizsə “Data Roaming”i söndürün. Ölkə qiymətləri məndə "
                      "yoxdur, rəqəm demirəm: dəqiq məlumat üçün dəstəyə (“Operator” yazın) müraciət edin. ",
                      "ROAM-01", "ROAM-05", "ROAM-06", "BAL-03", "SUP-01")
+
+    def compare(self, turn, state):
+        """Üç əlavə paketin qiymət müqayisəsi; hesab oxunursa, balansa görə hansının çatdığı da göstərilir.
+        Rəqəmlər yalnız bilik bazasındakı qiymətlərdən və hesab xidmətindən gəlir."""
+        a = self.acct(turn) or {}
+        if a and a.get("line_status") != "active":
+            return None
+        items = sorted(BUYABLE.items(), key=lambda kv: kv[1][2])
+        lines = []
+        for pid, (gb, days, price) in items:
+            gb_t = str(gb).replace(".", ",")
+            lines.append(f"{gb_t} GB / {days} gün: {azn(price)} (1 GB = {azn(round(price / gb))})")
+        text = "Paketlərin müqayisəsi: " + "; ".join(lines) + ". "
+        ids = [pid for pid, _ in items]
+        if a and "mobile_q" in a and "wallet_q" in a:
+            total = a["mobile_q"] + a["wallet_q"]
+            ok = [(pid, v) for pid, v in items if v[2] <= total]
+            text += (f"Balansınız: mobil {azn(a['mobile_q'])} + pulqabı {azn(a['wallet_q'])} = {azn(total)}. ")
+            if ok:
+                best_pid, (gb, days, price) = min(ok, key=lambda kv: (kv[1][2] / kv[1][0], kv[1][2]))
+                gb_t = str(gb).replace(".", ",")
+                lost = [f"{str(v[0]).replace('.', ',')} GB / {v[1]} gün" for pid, v in items if v[2] > total]
+                if lost:
+                    text += "Balansınız çatmır: " + ", ".join(lost) + ". "
+                text += (f"Çatanlar arasında ən sərfəli GB qiyməti: {gb_t} GB / {days} gün ({azn(round(price / gb))} / GB). "
+                         "İstəsəniz bunun üçün dəqiq təklif hazırlayım, pul yalnız sizin təsdiqinizdən sonra tutulacaq.")
+                state["offer"] = best_pid
+            else:
+                pid0, (gb, days, price) = items[0]
+                text += (f"Balansınız heç birinə çatmır, ən ucuzu {str(gb).replace('.', ',')} GB / {days} gün üçün "
+                         f"{azn(price - total)} çatmır. Balansı artırdıqdan sonra yenidən müraciət edin.")
+        else:
+            text += "İstədiyiniz paketi yazın, dəqiq təklif hazırlayım."
+        return reply(text, *ids, "GEN-01")
 
     def roaming_price(self):
         return reply("Bu ölkənin rominq qiymət cədvəli bilik bazasında yoxdur, ona görə rəqəm demirəm. Fakturalı və "
