@@ -59,23 +59,22 @@ _lock = threading.Lock()
 
 
 def provider():
-    """"openai" və ya "anthropic" (əsas provayder). LLM_PROVIDER verilibsə o, yoxsa yalnız OpenAI açarı varsa openai."""
+    """"openai" və ya "anthropic" (əsas provayder). Sıra: LLM_PROVIDER; LLM_API_KEY verilibsə model adı və ünvandan
+    (claude/anthropic → anthropic, yoxsa openai); yoxsa yalnız OpenAI açarı varsa openai, əks halda anthropic."""
     chosen = os.getenv("LLM_PROVIDER", "").strip().lower()
     if chosen in ("openai", "anthropic"):
         return chosen
+    if os.getenv("LLM_API_KEY"):
+        hint = (os.getenv("LLM_MODEL", "") + " " + os.getenv("LLM_BASE_URL", "")).lower()
+        return "anthropic" if ("claude" in hint or "anthropic" in hint) else "openai"
     return "openai" if os.getenv("OPENAI_API_KEY") and not os.getenv("ANTHROPIC_API_KEY") else "anthropic"
 
 
 def _key(prov=None):
-    return os.getenv("OPENAI_API_KEY" if (prov or provider()) == "openai" else "ANTHROPIC_API_KEY", "")
-
-
-def backup():
-    """Yedək provayder: əsas olmayan provayderin açarı təyin edilibsə o (LLM_BACKUP=0 söndürür), yoxsa None."""
-    if os.getenv("LLM_BACKUP", "1") == "0":
-        return None
-    other = "anthropic" if provider() == "openai" else "openai"
-    return other if _key(other) else None
+    prov = prov or provider()
+    if prov == provider() and os.getenv("LLM_API_KEY"):
+        return os.getenv("LLM_API_KEY", "")
+    return os.getenv("OPENAI_API_KEY" if prov == "openai" else "ANTHROPIC_API_KEY", "")
 
 
 def _model(prov=None):
@@ -83,6 +82,39 @@ def _model(prov=None):
     if prov == provider():
         return os.getenv("LLM_MODEL") or (OPENAI_MODEL if prov == "openai" else DEFAULT_MODEL)
     return os.getenv("LLM_BACKUP_MODEL") or (OPENAI_MODEL if prov == "openai" else DEFAULT_MODEL)
+
+
+def _primary():
+    prov = provider()
+    return {"prov": prov, "model": _model(prov), "key": _key(prov), "base": os.getenv("LLM_BASE_URL", "")}
+
+
+def _backup_spec():
+    """Yedək model. LLM_BACKUP=<model adı> verilibsə: eyni provayder, eyni açar və ünvan, yalnız model fərqlidir.
+    Verilməyibsə (və ya 1): əsas olmayan provayderin açarı təyin edilibsə o. LLM_BACKUP=0 söndürür."""
+    value = os.getenv("LLM_BACKUP", "1").strip()
+    if value == "0":
+        return None
+    main = _primary()
+    if value not in ("", "1"):
+        return dict(main, model=value)
+    other = "anthropic" if main["prov"] == "openai" else "openai"
+    if _key(other):
+        return {"prov": other, "model": _model(other), "key": _key(other), "base": os.getenv("LLM_BACKUP_BASE_URL", "")}
+    return None
+
+
+def backup():
+    spec = _backup_spec()
+    return spec["model"] if spec else None
+
+
+def _endpoint(base, prov):
+    """Ünvan: base `/v1` ilə bitə də, bitməyə də bilər (məs. https://api.openai.com/v1)."""
+    default = OPENAI_BASE if prov == "openai" else DEFAULT_BASE
+    base = (base or default).rstrip("/")
+    tail = "/chat/completions" if prov == "openai" else "/messages"
+    return base + ("" if base.endswith("/v1") else "/v1") + tail
 
 
 def enabled():
@@ -233,83 +265,82 @@ def _post(url, body, headers, limit):
     raise OSError("bağlantı qurulmadı")
 
 
-def _request(prov, system, user, max_tokens):
+def _request(spec, system, user, max_tokens):
     """Provayderin formatında (url, başlıqlar, yük) qurur."""
-    base_override = os.getenv("LLM_BASE_URL") if prov == provider() else os.getenv("LLM_BACKUP_BASE_URL")
+    prov = spec["prov"]
     if prov == "openai":
-        payload = {"model": _model(prov), "max_completion_tokens": max_tokens * 3,  # düşünən modellərdə gizli token də sayılır
+        payload = {"model": spec["model"], "max_completion_tokens": max_tokens * 3,  # düşünən modellərdə gizli token də sayılır
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         if not _opts_off["v"]:  # düşünməni minimuma salmaq cavabı sürətləndirir; model qəbul etməzsə bir dəfə söndürülür
-            payload["reasoning_effort"] = os.getenv("LLM_REASONING", "low")
+            payload["reasoning_effort"] = os.getenv("LLM_EFFORT") or os.getenv("LLM_REASONING") or "low"
             payload["verbosity"] = os.getenv("LLM_VERBOSITY", "low")
-        url = (base_override or OPENAI_BASE).rstrip("/") + "/v1/chat/completions"
-        headers = {"content-type": "application/json", "authorization": "Bearer " + _key(prov)}
+        headers = {"content-type": "application/json", "authorization": "Bearer " + spec["key"]}
     else:
-        payload = {"model": _model(prov), "max_tokens": max_tokens, "system": system,
+        payload = {"model": spec["model"], "max_tokens": max_tokens, "system": system,
                    "messages": [{"role": "user", "content": user}]}
-        url = (base_override or DEFAULT_BASE).rstrip("/") + "/v1/messages"
-        headers = {"content-type": "application/json", "x-api-key": _key(prov), "anthropic-version": "2023-06-01"}
-    return url, headers, payload
+        headers = {"content-type": "application/json", "x-api-key": spec["key"], "anthropic-version": "2023-06-01"}
+    return _endpoint(spec["base"], prov), headers, payload
 
 
-def _once(prov, system, user, max_tokens, limit, box):
-    """Bir provayderə bir sorğu; uğurlu mətn box-a yazılır (ilk gələn götürülür)."""
+def _once(spec, tag, system, user, max_tokens, limit, box):
+    """Bir modelə bir sorğu; uğurlu mətn box-a yazılır (ilk gələn götürülür)."""
     global last_debug
+    prov = spec["prov"]
     try:
-        url, headers, payload = _request(prov, system, user, max_tokens)
+        url, headers, payload = _request(spec, system, user, max_tokens)
         status, raw = _post(url, json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers, limit)
         if status == 400 and prov == "openai" and "reasoning_effort" in payload:
             _opts_off["v"] = True  # model bu parametrləri qəbul etmir: onlarsız dərhal təkrar
             plain = {k: v for k, v in payload.items() if k not in ("reasoning_effort", "verbosity")}
             status, raw = _post(url, json.dumps(plain, ensure_ascii=False).encode("utf-8"), headers, limit)
         if status != 200:
-            last_debug = "%s HTTP %s %s" % (prov, status, raw[:140].decode("utf-8", "replace").replace("\n", " ") if status == 400 else "")
+            last_debug = "%s %s HTTP %s %s" % (tag, spec["model"], status, raw[:140].decode("utf-8", "replace").replace("\n", " ") if status == 400 else "")
             return
         data = json.loads(raw.decode("utf-8"))
         if prov == "openai":
             choice = (data.get("choices") or [{}])[0]
             if choice.get("finish_reason") == "length":
-                last_debug = prov + ": model cavabı token həddində kəsildi"
+                last_debug = tag + ": model cavabı token həddində kəsildi"
                 return
             text = (choice.get("message") or {}).get("content") or ""
         else:
             if data.get("stop_reason") == "max_tokens":
-                last_debug = prov + ": model cavabı token həddində kəsildi"
+                last_debug = tag + ": model cavabı token həddində kəsildi"
                 return  # kəsilmiş mətn heç vaxt istifadəçiyə verilmir
             text = "".join(b.get("text", "") for b in data.get("content", []) if isinstance(b, dict))
         if text and not box:
-            box.append((prov, text))
+            box.append((tag, text))
     except (OSError, ValueError, http.client.HTTPException, AttributeError, KeyError, TypeError) as e:
-        last_debug = prov + ": " + type(e).__name__
+        last_debug = tag + ": " + type(e).__name__
 
 
 def _call(system, user, max_tokens, timeout, backup_first=False):
     """Modelə bir sorğu. Ümumi (DNS + bağlantı + cavab) vaxt həddi var. Mətn və ya None qaytarır.
-    Əsas provayder hedge saniyədə cavab verməyibsə və ya xəta veribsə, eyni sorğu yedək provayderə
-    paralel göndərilir (yedək yoxdursa əsasa təkrar) və ilk gələn cavab götürülür."""
+    Əsas model hedge saniyədə cavab verməyibsə və ya xəta veribsə, eyni sorğu yedək modelə paralel göndərilir
+    (yedək yoxdursa əsasa təkrar) və ilk gələn cavab götürülür."""
     limit = timeout if timeout is not None else float(os.getenv("LLM_TIMEOUT", "1.1"))
-    main, other = provider(), backup()
-    if backup_first and other:
+    main, other = (("primary", _primary()), ("backup", _backup_spec()))
+    if backup_first and other[1]:
         main, other = other, main
     box = []
-    first = threading.Thread(target=_once, args=(main, system, user, max_tokens, limit, box), daemon=True)
+    first = threading.Thread(target=_once, args=(main[1], main[0], system, user, max_tokens, limit, box), daemon=True)
     first.start()
     hedge = float(os.getenv("LLM_HEDGE", "0.8"))
     first.join(min(hedge, limit) if hedge > 0 else limit)
     if not box:
         end = time.time() + (limit - min(hedge, limit))
         second = None
-        if other and limit - hedge > 0.3:
-            second = threading.Thread(target=_once, args=(other, system, user, max_tokens, max(0.3, limit - hedge), box), daemon=True)
+        if other[1] and limit - hedge > 0.3:
+            second = threading.Thread(target=_once, args=(other[1], other[0], system, user, max_tokens, max(0.3, limit - hedge), box), daemon=True)
         elif first.is_alive() and hedge > 0 and limit > hedge + 0.3:
-            second = threading.Thread(target=_once, args=(main, system, user, max_tokens, max(0.3, limit - hedge), box), daemon=True)
+            second = threading.Thread(target=_once, args=(main[1], main[0], system, user, max_tokens, max(0.3, limit - hedge), box), daemon=True)
         if second:
             second.start()
             while not box and (first.is_alive() or second.is_alive()) and time.time() < end:
                 time.sleep(0.02)
     stats["calls"] += 1
     stats["ok"] += bool(box)
-    if box and box[0][0] != provider():
+    if box and box[0][0] == "backup":
         stats["backup_ok"] = stats.get("backup_ok", 0) + 1
     return box[0][1] if box else None
 
@@ -317,7 +348,7 @@ def _call(system, user, max_tokens, timeout, backup_first=False):
 def status(probe=False):
     """healthz üçün: açar təyin olunubmu, son xəta, sayğaclar. probe=True olarsa 60 saniyədə bir dəfə qısa real sınaq zəngi."""
     global last_debug
-    info = {"enabled": enabled(), "key_set": bool(_key()), "provider": provider(), "model": _model(), "backup": backup(), "backup_model": _model(backup()) if backup() else None, "backup_used": stats.get("backup_ok", 0),
+    info = {"enabled": enabled(), "key_set": bool(_key()), "provider": provider(), "model": _model(), "backup_model": backup(), "backup_used": stats.get("backup_ok", 0),
             "calls": stats["calls"], "ok": stats["ok"], "last_error": last_debug}
     if probe and info["enabled"]:
         now = time.time()

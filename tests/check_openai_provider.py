@@ -30,6 +30,8 @@ class H(BaseHTTPRequestHandler):
         SEEN.append({"path": self.path, "auth": self.headers.get("authorization"), "body": body})
         if MODE["kind"] == "400_opts" and "reasoning_effort" in body:
             self.send_response(400); self.end_headers(); self.wfile.write(b'{"error":"unsupported parameter"}'); return
+        if MODE["kind"] == "model_down" and body.get("model") == "gpt-6-luna":
+            self.send_response(503); self.end_headers(); return
         if MODE["kind"] == "401":
             self.send_response(401); self.end_headers(); return
         user = body["messages"][-1]["content"]
@@ -109,13 +111,13 @@ llm.classify("verbosity sinaq sualı")
 check("LLM_REASONING verilibsə reasoning_effort göndərilir", SEEN[-1]["body"].get("reasoning_effort") == "low")
 check("LLM_VERBOSITY verilibsə verbosity göndərilir", SEEN[-1]["body"].get("verbosity") == "low")
 
-check("yedək açarı yoxdursa yedək provayder yoxdur", llm.backup() is None and llm.status()["backup"] is None)
+check("yedək açarı yoxdursa yedək provayder yoxdur", llm.backup() is None and llm.status()["backup_model"] is None)
 os.environ["ANTHROPIC_API_KEY"] = "sk-ant-test-not-real"
 os.environ["LLM_PROVIDER"] = "openai"
 os.environ["LLM_BACKUP_BASE_URL"] = "http://127.0.0.1:18783"
-check("iki açar var: əsas openai, yedək anthropic", llm.provider() == "openai" and llm.backup() == "anthropic")
+check("iki açar var: əsas openai, yedək anthropic", llm.provider() == "openai" and llm._backup_spec()["prov"] == "anthropic")
 st = llm.status()
-check("healthz yedəyi göstərir, açarlar görünmür", st["backup"] == "anthropic" and "sk-" not in json.dumps(st), st)
+check("healthz yedəyi göstərir, açarlar görünmür", st["backup_model"] and "sk-" not in json.dumps(st), st)
 MODE["kind"] = "ok"
 before = len(ASEEN)
 llm.classify("əsas model işləyir bu sual")
@@ -130,6 +132,24 @@ check("LLM_BACKUP=0 yedəyi söndürür", llm.backup() is None and llm.classify(
 del os.environ["LLM_BACKUP"]
 os.environ.pop("ANTHROPIC_API_KEY")
 MODE["kind"] = "ok"
+# --- istifadəçinin env adları: LLM_API_KEY, LLM_BASE_URL (/v1 ilə), LLM_EFFORT, LLM_BACKUP=<model>
+for k in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "LLM_PROVIDER", "LLM_REASONING", "LLM_BACKUP_BASE_URL", "LLM_BACKUP"):
+    os.environ.pop(k, None)
+os.environ.update({"LLM_API_KEY": "sk-user-key-not-real", "LLM_BASE_URL": "http://127.0.0.1:18780/v1", "LLM_MODEL": "gpt-6-luna",
+                   "LLM_EFFORT": "minimal", "LLM_BACKUP": "gpt-5.6-luna"})
+MODE["kind"] = "ok"
+check("LLM_API_KEY + gpt modeli: provayder openai, açıqdır", llm.provider() == "openai" and llm.enabled() and llm.backup() == "gpt-5.6-luna")
+llm.classify("istifadəçi env adları sınağı bir")
+rq = SEEN[-1]
+check("ünvan /v1 ilə bitəndə /v1/v1 olmur", rq["path"] == "/v1/chat/completions", rq["path"])
+check("LLM_API_KEY Bearer kimi, LLM_EFFORT reasoning_effort kimi göndərilir", rq["auth"] == "Bearer sk-user-key-not-real" and rq["body"]["reasoning_effort"] == "minimal" and rq["body"]["model"] == "gpt-6-luna", rq)
+MODE["kind"] = "model_down"
+r = llm.classify("istifadəçi env adları sınağı iki")
+check("əsas model (gpt-6-luna) düşəndə yedək model (gpt-5.6-luna) eyni açar və ünvanla cavab verir",
+      r == {"route": "kb", "query": "rominq tarif"} and SEEN[-1]["body"]["model"] == "gpt-5.6-luna" and SEEN[-1]["auth"] == "Bearer sk-user-key-not-real", (r, SEEN[-1]["body"]["model"]))
+check("yedək sayğacı artır", llm.status()["backup_used"] >= 1 and "sk-user" not in json.dumps(llm.status()))
+for k in ("LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "LLM_EFFORT", "LLM_BACKUP"):
+    os.environ.pop(k, None)
 os.environ["LLM_PROVIDER"] = "anthropic"
 check("LLM_PROVIDER=anthropic və açar yoxdursa söndürülüb", llm.provider() == "anthropic" and not llm.enabled())
 srv.shutdown()
