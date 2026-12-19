@@ -1,4 +1,4 @@
-﻿"""Azercell köməkçisi. Qərarlar (uyğunluq, büdcə, bölgü, təsdiq) deterministik koddadır.
+"""Azercell köməkçisi. Qərarlar (uyğunluq, büdcə, bölgü, təsdiq) deterministik koddadır.
 
 Hesab vəziyyəti yalnız hesab xidmətindən oxunur. account_token heç bir mətnə, jurnala və
 modelə ötürülmür. Alış yalnız konkret təklifə aydın təsdiqdən sonra, bir dəfə icra olunur.
