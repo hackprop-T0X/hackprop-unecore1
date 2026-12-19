@@ -78,7 +78,7 @@ Veb interfeysdə iki əlavə imkan var, ikisi də yalnız hesab xidmətindən ox
 - **Hesab xəbərdarlığı.** Əlavə paketin 90%-i və ya daha çoxu istifadə olunubsa, yaxud xətt birtərəfli bağlıdırsa, çatın üstündə xəbərdarlıq lenti çıxır; “Yeni paket” düyməsi alış axınını başladır (təsdiq yenə tələb olunur).
 
 - **Büdcə müqayisəsi.** “Nə alım?”, “Hansı paket sərfəlidir?”, “Paketləri müqayisə et” suallarına üç əlavə paketin (2 GB / 7 gün, 3 GB / 28 gün, 6 GB / 28 gün) qiyməti və 1 GB-ın qiyməti göstərilir; hesab oxunursa, mobil balans və pulqabının cəminə görə hansının çatdığı və çatanlar arasında ən sərfəlisi deyilir. “Bəli” yazılsa, yalnız dəqiq təklif hazırlanır, pul təsdiqdən sonra tutulur.
-- **Səsli cavab.** Cavabın yanındakı “Oxu” düyməsi cavabı brauzerin hazır nitq sintezi ilə səsləndirir (`speechSynthesis`; səs yazısı serverə getmir). Düymə yalnız brauzerdə uyğun səs (az, tr, ru və ya en) olduqda görünür. Azərbaycan səsi olmayanda türk səsi istifadə olunur, tələffüz dəqiq olmaya bilər.
+- **Səsli cavab.** Cavabın yanındakı “Oxu” düyməsi cavabı brauzerin hazır nitq sintezi ilə səsləndirir (`speechSynthesis`; səs yazısı serverə getmir). Səs seçimi: Azərbaycan, yoxdursa türk, rus, ingilis və ya sistemin hər hansı səsi (Edge-də türk, Chrome-da adətən yalnız ingilis və s. var). Chrome-da az/tr səsi olmadığından Azərbaycan mətni kirilə çevrilib rus səsi ilə oxunur (tələffüz yaxındır). Uyğun səs tapılmayanda tələffüz dəqiq olmaya bilər, uzun cavablar cümlələrə bölünərək oxunur.
 
 Yoxlama: `python tests/check_ui_extras.py`.
 

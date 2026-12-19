@@ -84,12 +84,20 @@
     }
     const canSpeak="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
     let speakingButton=null;
+    // Chrome-da az/tr səsi yoxdur: Azərbaycan mətni kirilə çevrilib rus səsi ilə oxunur (tələffüz ingilis səsindən çox yaxındır).
+    const AZ_TO_RU={a:"а",b:"б",c:"дж",ç:"ч",d:"д",e:"е",ə:"э",f:"ф",g:"г",ğ:"г",h:"х",x:"х",ı:"ы",i:"и",j:"ж",k:"к",q:"г",l:"л",m:"м",n:"н",o:"о",ö:"ё",p:"п",r:"р",s:"с",ş:"ш",t:"т",u:"у",ü:"ю",v:"в",y:"й",z:"з",w:"в"};
+    function azToRussian(text){
+      const prepared=text.replace(/AZN/g,"манат").replace(/\bGB\b/g,"гигабайт").replace(/\bMB\b/g,"мегабайт").replace(/İ/g,"i").replace(/I/g,"ı");
+      return prepared.replace(/[A-Za-zÇçƏəĞğİıÖöŞşÜü]/g,ch=>{const low=ch.toLowerCase();return AZ_TO_RU[low]!==undefined?AZ_TO_RU[low]:ch});
+    }
     function pickVoice(){
       if(!canSpeak)return null;
       const voices=speechSynthesis.getVoices();
-      const want={az:["az","tr"],ru:["ru"],en:["en"]}[language]||["az","tr"];
-      for(const prefix of want){const v=voices.find(x=>String(x.lang).toLowerCase().replace("_","-").startsWith(prefix));if(v)return v}
-      return null;
+      // Əvvəlcə dilə uyğun səs; yoxdursa (məs. Chrome-da az/tr səsi olmur) mövcud istənilən səs, ki düymə hər brauzerdə işləsin.
+      const want={az:["az","tr","ru","en"],ru:["ru","en"],en:["en"]}[language]||["az","tr","ru","en"];
+      const code=x=>String(x.lang).toLowerCase().replace("_","-");
+      for(const prefix of want){const v=voices.find(x=>code(x).startsWith(prefix));if(v)return v}
+      return voices.find(x=>x.default)||voices[0]||null;
     }
     function refreshSpeak(){document.querySelectorAll(".speak").forEach(b=>{b.hidden=!pickVoice();if(speakingButton!==b)b.textContent=rx("speak")})}
     function stopSpeaking(){if(canSpeak)speechSynthesis.cancel();if(speakingButton){speakingButton.textContent=rx("speak");speakingButton.setAttribute("aria-pressed","false");speakingButton=null}}
@@ -98,13 +106,24 @@
       button.addEventListener("click",()=>{
         if(speakingButton===button){stopSpeaking();return}
         stopSpeaking();const voice=pickVoice();if(!voice)return;
-        const utterance=new SpeechSynthesisUtterance(text.replace(/\*\*/g,"").replace(/^- /gm,""));utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=1;
-        utterance.onend=utterance.onerror=()=>{if(speakingButton===button)stopSpeaking()};
-        speakingButton=button;button.textContent=rx("speakStop");button.setAttribute("aria-pressed","true");speechSynthesis.speak(utterance);
+        // Chrome-da uzun mətn ~15 saniyədən sonra kəsilir: cümlələrə bölüb növbə ilə oxuyuruq.
+        const clean=text.replace(/\*\*/g,"").replace(/^- /gm,"");
+        const spoken=language==="az"&&String(voice.lang).toLowerCase().startsWith("ru")?azToRussian(clean):clean;
+        const parts=(spoken.match(/[^.!?\n]+[.!?]*/g)||[spoken]).map(x=>x.trim()).filter(Boolean);
+        speakingButton=button;button.textContent=rx("speakStop");button.setAttribute("aria-pressed","true");
+        setTimeout(()=>{
+          if(speakingButton!==button)return;
+          parts.forEach((part,index)=>{
+            const utterance=new SpeechSynthesisUtterance(part);utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=1;
+            if(index===parts.length-1)utterance.onend=()=>{if(speakingButton===button)stopSpeaking()};
+            utterance.onerror=event=>{if(event.error!=="interrupted"&&event.error!=="canceled"&&speakingButton===button)stopSpeaking()};
+            speechSynthesis.speak(utterance);
+          });
+        },60);
       });
       return button;
     }
-    if(canSpeak){speechSynthesis.addEventListener("voiceschanged",refreshSpeak);window.addEventListener("pagehide",()=>speechSynthesis.cancel())}
+    if(canSpeak){speechSynthesis.addEventListener("voiceschanged",refreshSpeak);setTimeout(refreshSpeak,500);setTimeout(refreshSpeak,2000);window.addEventListener("pagehide",()=>speechSynthesis.cancel())}
     function receiptPdf(r){
       // Qəbz canvas-a çəkilir (bütün Azərbaycan hərfləri düzgün çıxır), JPEG kimi sadə PDF səhifəsinə yazılır.
       const W=1200,H=840,canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
