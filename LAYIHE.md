@@ -82,6 +82,12 @@ Veb interfeysdə iki əlavə imkan var, ikisi də yalnız hesab xidmətindən ox
 
 Yoxlama: `python tests/check_ui_extras.py`.
 
+## LLM provayderi
+Model yalnız marşrut seçir və cavabı təbii dildə yazır; ödəniş qərarı, hesab məlumatı və giriş kodu həmişə koddadır. İki provayder dəstəklənir (`llm.py`):
+- Claude: `ANTHROPIC_API_KEY` (model `claude-haiku-5-5`, `LLM_MODEL` ilə dəyişir).
+- OpenAI: `OPENAI_API_KEY` + `LLM_MODEL=gpt-6-luna` (+ istəyə görə `LLM_REASONING=low`, `LLM_VERBOSITY=low`). Yalnız OpenAI açarı varsa avtomatik seçilir, ya da `LLM_PROVIDER=openai`.
+Açarlar yalnız Fly secrets-dədir. Hansı provayderin işlədiyi `/healthz?llm=1` cavabında görünür (`provider`, `model`, açar göstərilmir). Yoxlama: `python tests/check_openai_provider.py`.
+
 ## Məhdudiyyətlər
 
 - Niyyət qaydalarla (açar sözlərlə) müəyyən edilir. Çox qeyri-adi ifadələr bilik bazası axtarışına düşə bilər.

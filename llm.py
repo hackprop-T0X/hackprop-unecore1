@@ -7,6 +7,11 @@ sorğusu yazır. Cavabı həmişə kod bilik bazasından qurur. Model hesab məl
 Aktivləşmə: ANTHROPIC_API_KEY mühit dəyişəni təyin edilməlidir (Fly: `fly secrets set ANTHROPIC_API_KEY=...`).
 Açar yoxdursa, xəta olarsa və ya vaxt aşarsa modul heç nə etmir (None qaytarır) və köməkçi əvvəlki kimi işləyir.
 İstəyə görə: HP_LLM=0 (söndür), LLM_MODEL, LLM_TIMEOUT (saniyə), LLM_BASE_URL (yalnız test üçün).
+
+İkinci provayder: OpenAI (məs. Luna). OPENAI_API_KEY təyin edilibsə və ANTHROPIC_API_KEY yoxdursa (və ya
+LLM_PROVIDER=openai verilibsə) OpenAI Chat Completions formatı ilə zəng edilir. Model adı LLM_MODEL ilə verilir
+(OpenAI hesabındakı dəqiq ad). LLM_REASONING (istəyə görə): reasoning_effort dəyəri, məs. low/minimal; LLM_VERBOSITY: low/medium/high.
+Əvvəlki kimi: açar yoxdursa, xəta olarsa və ya vaxt aşarsa köməkçi şablon cavabla işləyir.
 """
 import collections
 import http.client
@@ -22,6 +27,8 @@ import urllib.request
 ROUTES = ("rules", "roaming_travel", "kb", "out_of_scope")
 DEFAULT_MODEL = "claude-haiku-5-5"
 DEFAULT_BASE = "https://api.anthropic.com"
+OPENAI_MODEL = "gpt-6-luna"  # dəqiq ad OpenAI hesabından yoxlanıb LLM_MODEL ilə verilməlidir
+OPENAI_BASE = "https://api.openai.com"
 
 SYSTEM = (
     "You are an intent router for the customer assistant of Azercell, a mobile operator in Azerbaijan. "
@@ -50,8 +57,24 @@ _cache = collections.OrderedDict()
 _lock = threading.Lock()
 
 
+def provider():
+    """"openai" və ya "anthropic". LLM_PROVIDER verilibsə o, yoxsa yalnız OpenAI açarı varsa openai."""
+    chosen = os.getenv("LLM_PROVIDER", "").strip().lower()
+    if chosen in ("openai", "anthropic"):
+        return chosen
+    return "openai" if os.getenv("OPENAI_API_KEY") and not os.getenv("ANTHROPIC_API_KEY") else "anthropic"
+
+
+def _key():
+    return os.getenv("OPENAI_API_KEY" if provider() == "openai" else "ANTHROPIC_API_KEY", "")
+
+
+def _model():
+    return os.getenv("LLM_MODEL") or (OPENAI_MODEL if provider() == "openai" else DEFAULT_MODEL)
+
+
 def enabled():
-    return bool(os.getenv("ANTHROPIC_API_KEY")) and os.getenv("HP_LLM", "1") != "0"
+    return bool(_key()) and os.getenv("HP_LLM", "1") != "0"
 
 
 REPHRASE_SYSTEM = (
@@ -116,12 +139,24 @@ def rephrase(message, draft, context=(), timeout=None):
             _cache.move_to_end(key)
             return _cache[key]
     payload = {"customer_message": message, "previous_customer_messages": ctx, "draft_reply": draft}
-    text = _call(REPHRASE_SYSTEM, json.dumps(payload, ensure_ascii=False), 200, timeout)
+    limit = timeout if timeout is not None else float(os.getenv("LLM_TIMEOUT", "2.0"))
+    deadline = time.time() + limit
+    text = None
+    for attempt in (0, 1):
+        left = deadline - time.time()
+        if left < (0.5 if attempt else 0.1):
+            break  # ikinci cəhd üçün vaxt qalmayıb
+        system = REPHRASE_SYSTEM if attempt == 0 else REPHRASE_SYSTEM + (
+            "\nThe previous attempt was rejected. Keep EVERY number, amount, the confirmation question or refusal from the "
+            "draft exactly, answer in one or two plain sentences, end with a full stop or question mark.")
+        raw = _call(system, json.dumps(payload, ensure_ascii=False), 200, left)
+        if raw is not None:
+            raw = raw.strip().strip("`").strip()
+            if safe_rewrite(draft, raw, message):
+                text = raw
+                break
+            last_debug = "yenidən yazma yoxlamadan keçmədi: " + raw[:80].replace("\n", " ")
     if text is None:
-        return None
-    text = text.strip().strip("`").strip()
-    if not safe_rewrite(draft, text, message):
-        last_debug = "yenidən yazma yoxlamadan keçmədi: " + text[:80].replace("\n", " ")
         return None
     with _lock:
         _cache[key] = text
@@ -190,15 +225,22 @@ def _post(url, body, headers, limit):
 def _call(system, user, max_tokens, timeout):
     """Modelə bir sorğu. Ümumi (DNS + bağlantı + cavab) vaxt həddi var. Mətn və ya None qaytarır."""
     global last_debug
-    body = json.dumps({
-        "model": os.getenv("LLM_MODEL", DEFAULT_MODEL),
-        "max_tokens": max_tokens,
-        "system": system,
-        "messages": [{"role": "user", "content": user}],
-    }, ensure_ascii=False).encode("utf-8")
-    url = os.getenv("LLM_BASE_URL", DEFAULT_BASE).rstrip("/") + "/v1/messages"
-    headers = {"content-type": "application/json", "x-api-key": os.environ["ANTHROPIC_API_KEY"],
-               "anthropic-version": "2023-06-01"}
+    openai = provider() == "openai"
+    if openai:
+        payload = {"model": _model(), "max_completion_tokens": max_tokens * 3,  # düşünən modellərdə gizli token də sayılır
+                   "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        if os.getenv("LLM_REASONING"):
+            payload["reasoning_effort"] = os.getenv("LLM_REASONING")
+        if os.getenv("LLM_VERBOSITY"):
+            payload["verbosity"] = os.getenv("LLM_VERBOSITY")
+        url = os.getenv("LLM_BASE_URL", OPENAI_BASE).rstrip("/") + "/v1/chat/completions"
+        headers = {"content-type": "application/json", "authorization": "Bearer " + _key()}
+    else:
+        payload = {"model": _model(), "max_tokens": max_tokens, "system": system,
+                   "messages": [{"role": "user", "content": user}]}
+        url = os.getenv("LLM_BASE_URL", DEFAULT_BASE).rstrip("/") + "/v1/messages"
+        headers = {"content-type": "application/json", "x-api-key": _key(), "anthropic-version": "2023-06-01"}
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     limit = timeout if timeout is not None else float(os.getenv("LLM_TIMEOUT", "2.0"))
     box = []
 
@@ -210,6 +252,13 @@ def _call(system, user, max_tokens, timeout):
                 last_debug = "HTTP %s" % status
                 return
             data = json.loads(raw.decode("utf-8"))
+            if openai:
+                choice = (data.get("choices") or [{}])[0]
+                if choice.get("finish_reason") == "length":
+                    last_debug = "model cavabı token həddində kəsildi"
+                    return
+                box.append((choice.get("message") or {}).get("content") or "")
+                return
             if data.get("stop_reason") == "max_tokens":
                 last_debug = "model cavabı token həddində kəsildi"
                 return  # kəsilmiş mətn heç vaxt istifadəçiyə verilmir
@@ -237,7 +286,7 @@ def _call(system, user, max_tokens, timeout):
 def status(probe=False):
     """healthz üçün: açar təyin olunubmu, son xəta, sayğaclar. probe=True olarsa 60 saniyədə bir dəfə qısa real sınaq zəngi."""
     global last_debug
-    info = {"enabled": enabled(), "key_set": bool(os.getenv("ANTHROPIC_API_KEY")), "model": os.getenv("LLM_MODEL", DEFAULT_MODEL),
+    info = {"enabled": enabled(), "key_set": bool(_key()), "provider": provider(), "model": _model(),
             "calls": stats["calls"], "ok": stats["ok"], "last_error": last_debug}
     if probe and info["enabled"]:
         now = time.time()
