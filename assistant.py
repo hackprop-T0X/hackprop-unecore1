@@ -155,7 +155,7 @@ TRAVEL_PLACES = tuple(c for c in COUNTRIES if len(c) >= 4) + (
     "tehran", "vyana", "praqa", "varsava", "kiyev", "bakidan kenar")
 TRAVEL_VERB = re.compile(r"get(mek|mey|mel|ecey|dim|irem)|ged(irem|ecem|irik|eceyik|ecek)|ucur|ucacam|cixiram|cixacam|"
                          r"sefer|seyahet|tetil|komandirovka|yola dus|qalacam|olacam|ziyaret")
-TRAVEL_TROUBLE = re.compile(r"qosula bilm|qosulmur|islemir|isleme|baglanmir|bilmirem|problem|xetasi")
+TRAVEL_TROUBLE = re.compile(r"qosula bilm|qosulmur|islemir|isleme|isleyir|baglanmir|bilmirem|problem|xetasi|gelmir|cekmir")
 TRAVEL_PRICE = re.compile(r"\bmb\b|\bgb\b|qiymet|neceye|necedir|manat|\bazn\b|zeng|\bsms\b|tarif|haqqi")
 
 
@@ -172,14 +172,29 @@ def is_domestic(n):
     return not any(re.search(r"\b" + re.escape(p), n) for p in foreign)
 
 
+# xarici şəhərlər (ölkələrə əlavə): səfər niyyəti üçün
+CITIES = ("tebriz", "tehran", "isfahan", "mesed", "siraz", "urmiya", "ardebil", "lenkeran astara", "moskva", "peterburq",
+          "minsk", "kiyev", "odessa", "batumi", "kutaisi", "trabzon", "ankara", "izmir", "bodrum", "sarm", "hurqada",
+          "qahire", "dubai", "dubay", "abu dabi", "doha", "london", "pariz", "berlin", "roma", "madrid", "vena", "prag",
+          "istanbul", "antalya", "tbilisi", "yerevan", "bishkek", "daskend", "almati", "astana", "pekin", "tokio")
+ABROAD = re.compile(r"(?:qonsu|baska|basqa|diger|xarici|hansisa|ucuncu|ferqli)\s+olke|olkeden\s+(?:kenar|cix)|"
+                    r"xaric(?:e|de|den|i)?\b|serhed|aeroport|aviabilet|viza\b|ezamiyyet|komandirovka|turist|"
+                    r"seyahet|\bsefer|\btur\b|tetile|tetilde")
+TRAVEL_INTENT = re.compile(r"ged(?:irem|ecem|irik|eceyik|ecek|ende|erken)|get(?:mek|mey|mel|ecey|dim|irem)|\bucur|ucus|ucacag|"
+                           r"cixir|cixac|gonder|dusur|dusecek|yolum|olacag|qalacag|orda|orada|isle(?:yer|yecek|yirmi|yirmi)|"
+                           r"yarar|lazim|etmeli|\bedim\b|yoxlamali|almali|isteyirem|planim|konfrans|otel|ziyaret|yola dus")
+
+
 def is_travel(n):
-    """Rominq lazım ola biləcək səfər planı (qiymət və ya nasazlıq şikayəti deyil)."""
-    if TRAVEL_TROUBLE.search(n) or TRAVEL_PRICE.search(n) or not TRAVEL_VERB.search(n):
+    """Rominq lazım ola biləcək səfər niyyəti: xarici məkan/ölkə siqnalı + səfər və ya 'işləyər/lazımdır' tipli ifadə.
+    Qiymət sualları, nasazlıq şikayətləri, ölkədaxili məkanlar və paket alışı bura düşmür."""
+    if TRAVEL_TROUBLE.search(n) or TRAVEL_PRICE.search(n) or is_domestic(n):
         return False
     words = re.findall(r"\w+", n)
-    place = any(w.startswith(c) for w in words for c in TRAVEL_PLACES if " " not in c) or \
+    place = any(w.startswith(c) for w in words for c in TRAVEL_PLACES + CITIES if " " not in c) or \
         any(w in ("bae", "abs") for w in words)
-    return place or bool(re.search(r"xaric(e|de)|sefere|seyahete|tetile|komandirovkaya", n))
+    abroad = place or bool(ABROAD.search(n))
+    return abroad and bool(TRAVEL_INTENT.search(n) or re.search(r"\bromin|\bwhatsapp|telegram|nomrem|telefon", n))
 
 
 def parse_gb(n):
@@ -793,13 +808,11 @@ class Bot:
         if a:
             st = ("Hesabınızda rominq hazırda aktivdir. " if a.get("roaming_active")
                   else "Hesabınızda rominq hazırda söndürülüb, səfərdən əvvəl onu Azercell tətbiqində aktivləşdirin. ")
-        return reply("Xaricdə mobil xidmətlərdən istifadə üçün rominq lazımdır. " + st +
-                     "Səfərdən əvvəl: 1) rominq xəttini Azercell tətbiqində aktivləşdirin; 2) təyinat ölkəsində "
-                     "Azercell-in tərəfdaş operatorlarını, şəbəkə rejimlərini, mobil internet imkanını və tarifləri "
-                     "yoxlayın; 3) xaricdə internetdən istifadə etmirsinizsə, “Data Roaming” funksiyasını söndürün, "
-                     "arxa plandakı tətbiqlər əlavə xərc yarada bilər. Ölkələr üzrə qiymətlər və operator siyahısı "
-                     "məndə yoxdur, ona görə rəqəm demirəm: dəqiq məlumat üçün onlayn dəstəyə (“Operator” yazın) "
-                     "müraciət edin. Rominq statusunu 1005-ə boş SMS ilə də yoxlaya bilərsiniz (0,02 AZN).",
+        return reply("Xaricdə rominq lazımdır. " + st +
+                     "Səfərdən əvvəl: 1) rominqi Azercell tətbiqində aktivləşdirin; 2) ölkədəki tərəfdaş operatorları və "
+                     "tarifləri yoxlayın; 3) internet işlətmirsinizsə, “Data Roaming”i söndürün. Ölkə qiymətləri məndə "
+                     "yoxdur, rəqəm demirəm: dəqiq məlumat üçün dəstəyə (“Operator” yazın) müraciət edin. Rominq statusu: "
+                     "1005-ə boş SMS (0,02 AZN). ",
                      "ROAM-01", "ROAM-05", "ROAM-06", "BAL-03", "SUP-01")
 
     def roaming_price(self):
