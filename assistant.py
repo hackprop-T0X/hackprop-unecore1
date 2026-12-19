@@ -327,10 +327,10 @@ class Bot:
                     result = reply(result["reply"] + RU_NOTE, *result["source_ids"])
                 # Cavabın mətnini LLM təbii dildə yazır. Qərar, rəqəmlər və mənbələr kodda qalır, mətn
                 # yoxlamadan keçməzsə və ya vaxt çatmazsa şablon cavab verilir. Ümumi vaxt büdcəsi: 2,6 san.
-                left = float(os.getenv("HP_BUDGET", "2.5")) - (time.time() - t0)
+                left = float(os.getenv("HP_BUDGET", "2.2")) - (time.time() - t0)
                 if left >= 0.7:
                     text = llm.rephrase(turn["message"], result["reply"], state.get("history", [])[-3:-1],
-                                        timeout=min(float(os.getenv("LLM_REPHRASE_TIMEOUT", "2.0")), left))
+                                        timeout=min(float(os.getenv("LLM_REPHRASE_TIMEOUT", "1.5")), left))
                     if text:
                         result = reply(text, *result["source_ids"])
             except Exception:

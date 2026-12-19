@@ -65,7 +65,8 @@ class Mock(BaseHTTPRequestHandler):
             rmode = MODE["r"]
             text = {"badnum": draft.replace("9,00", "7,00").replace("12,00", "10,00") + " Əlavə: 5 AZN.",
                     "claim": "Paketiniz aktivləşdirildi. " + draft.replace("Təsdiq", ""),
-                    "cut": ("Əlbəttə, baxaq. " + draft)[:-12]}.get(rmode, "Əlbəttə, baxaq. " + draft)
+                    "cut": ("Əlbəttə, baxaq. " + draft)[:-12],
+                    "meta": "Müştəri kömək istəyir. Bunu qısa cavablandıraq.\n\n" + draft}.get(rmode, "Əlbəttə, baxaq. " + draft)
             out = json.dumps({"content": [{"type": "text", "text": text}]}).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -187,7 +188,7 @@ def main():
         check("alış axını: uğur cavabında nəticə rəqəmləri var", "aktivləşdirildi" in r2["reply"] and "2,00" in r2["reply"], r2["reply"][:150])
 
         # 7. yenidən yazma yoxlaması: rəqəm dəyişən və ya icra olunmayanı icra olunmuş göstərən cavab rədd olunur
-        for rmode, why in (("badnum", "rəqəm dəyişdi"), ("claim", "yalandan 'aktivləşdirildi'"), ("cut", "mətn yarımçıq kəsilib")):
+        for rmode, why in (("badnum", "rəqəm dəyişdi"), ("claim", "yalandan 'aktivləşdirildi'"), ("cut", "mətn yarımçıq kəsilib"), ("meta", "model öz düşüncəsini yazıb")):
             MODE["r"] = rmode
             llm._cache.clear()
             r, rep = ask("split", ["28 günlük 3 GB əlavə internet al."])
