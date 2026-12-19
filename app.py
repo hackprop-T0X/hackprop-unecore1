@@ -21,7 +21,9 @@ FIXTURES = ["standard", "split", "exact", "wallet", "low", "blocked", "weekly", 
             "used94", "used95", "reject_once", "lost_once"]
 
 
-def make_handler(bot, base):
+def make_handler(bot, base, ui_bot=None, ui_base=None):
+    ui_bot = ui_bot or bot        # veb interfeys üçün ayrıca köməkçi və məşq xidməti (yoxdursa, eyni)
+    ui_base = ui_base or base
     titles = {}
     for f in (HERE / "kb" / "jsonl").glob("*.jsonl"):
         for line in f.read_text(encoding="utf-8").splitlines():
@@ -113,9 +115,9 @@ def make_handler(bot, base):
 
         def account_view(self, sid):
             """Hesabın cari vəziyyəti (yalnız hesab xidmətindən oxunur) və gözləyən təklif."""
-            code, rep = request(base + "/practice/report", {"session_id": sid})
+            code, rep = request(ui_base + "/practice/report", {"session_id": sid})
             acct = rep.get("state", {}) if code == 200 else {}
-            quote = (bot.sessions.get(sid) or {}).get("quote")
+            quote = (ui_bot.sessions.get(sid) or {}).get("quote")
             out = {
                 "session_id": sid,
                 "account": {k: acct.get(k) for k in ("tariff", "line_status", "roaming_active", "packs")},
@@ -134,7 +136,7 @@ def make_handler(bot, base):
         def ui_start(self, msg):
             """Mesajsız yeni hesab: sessiya açır, köməkçini çağırmır, yalnız hesabı qaytarır."""
             fx = msg.get("fixture", "standard")
-            code, turn = request(base + "/practice/turn",
+            code, turn = request(ui_base + "/practice/turn",
                                  {"fixture": fx if fx in FIXTURES else "standard", "message": "start"})
             if code != 200 or "session_id" not in turn:
                 return self.send_json({"error": "Hesab xidməti ilə əlaqə qurulmadı (məşq rejimi lazımdır)."}, 502)
@@ -145,7 +147,7 @@ def make_handler(bot, base):
             sid = msg.get("session_id")
             if not isinstance(sid, str) or not sid or len(sid) > 200:
                 return self.send_error(400)
-            code, _ = request(base + "/practice/report", {"session_id": sid})
+            code, _ = request(ui_base + "/practice/report", {"session_id": sid})
             if code != 200:
                 return self.send_json({"error": "Hesab xidməti ilə əlaqə qurulmadı."}, 502)
             return self.send_json(self.account_view(sid))
@@ -161,16 +163,37 @@ def make_handler(bot, base):
             else:
                 fx = msg.get("fixture", "standard")
                 payload["fixture"] = fx if fx in FIXTURES else "standard"
-            code, turn = request(base + "/practice/turn", payload)
+            code, turn = request(ui_base + "/practice/turn", payload)
             if code != 200 or "account_token" not in turn:
                 return self.send_json({"error": "Hesab xidməti ilə əlaqə qurulmadı (məşq rejimi lazımdır)."}, 502)
-            result = bot.answer(turn)
+            result = ui_bot.answer(turn)
             out = self.account_view(turn["session_id"])
             out["reply"] = result["reply"]
             out["sources"] = [{"id": i, **titles.get(i, {"title": "", "text": ""})} for i in result["source_ids"]]
             self.send_json(out)
 
     return H
+
+
+def embedded_practice(base):
+    """Veb interfeysin məşq xidməti: HP_URL-də /practice/turn işləmirsə (məsələn, buludda), konteynerin daxilində
+    yalnız 127.0.0.1-də ayrıca məşq xidməti (service.py) qaldırılır. /chat həmişə HP_URL-dən oxuyur."""
+    if os.getenv("UI_EMBEDDED", "1") == "0":
+        return base
+    code, turn = request(base + "/practice/turn", {"fixture": "standard", "message": "start"}, timeout=3)
+    if code == 200 and "session_id" in turn:
+        return base
+    try:
+        import tempfile
+        from service import Server, Store
+        srv = Server(Store(Path(tempfile.mkdtemp()) / "ui.sqlite3"), 0, True)
+        threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
+        url = f"http://127.0.0.1:{srv.server_address[1]}"
+        print("Veb interfeys üçün daxili məşq xidməti:", url, flush=True)
+        return url
+    except Exception as e:  # noqa: BLE001
+        print("Daxili məşq xidməti qaldırılmadı:", e, flush=True)
+        return base
 
 
 def main():
@@ -180,12 +203,13 @@ def main():
     p.add_argument("--service", default=BASE)
     args = p.parse_args()
     base = args.service.rstrip("/")
+    ui_base = embedded_practice(base)
 
     class HTTP(ThreadingHTTPServer):
         request_queue_size = 64
         daemon_threads = True
 
-    with HTTP((args.host, args.port), make_handler(Bot(base), base)) as srv:
+    with HTTP((args.host, args.port), make_handler(Bot(base), base, Bot(ui_base), ui_base)) as srv:
         print(f"Çat səhifəsi: http://{args.host}:{args.port}/   API: POST /chat   Hesab xidməti: {base}", flush=True)
         try:
             srv.serve_forever()
