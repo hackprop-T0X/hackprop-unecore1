@@ -605,13 +605,28 @@ class Bot:
                              "“BALANS” göndərin, *100# yığın və ya Azercell tətbiqinə baxın.", "NET-28")
         if re.search(r"romin", n) and re.search(r"aktiv|baglat|deaktiv|sondur|acim|\bac\b|qos|aktivles", n) \
                 and not re.search(r"islemir|qosula bilm|qosulmur|bilmir|baglanmir|sebeke", n):
-            st = ""
-            if a:
-                st = ("Hesabınızda rominq hazırda aktivdir. " if a.get("roaming_active")
-                      else "Hesabınızda rominq hazırda söndürülüb. ")
-            return reply(st + "Rominq xəttini Azercell tətbiqində aktivləşdirmək və ya deaktiv etmək olar. Səfərdən əvvəl "
-                         "təyinat ölkəsindəki tərəfdaş operatorları, şəbəkə rejimlərini və tarifləri yoxlayın. Bu "
-                         "söhbətdə rominq statusunu dəyişə bilmirəm.", "ROAM-01", "HP-01")
+            on = a.get("roaming_active") if a else None
+            disable = re.search(r"deaktiv|sondur|baglat|bagla\b|legv|kesin", n)
+            enable = not disable and re.search(r"aktivles|aktiv et|aktiv edin|\bac\b|acim|\baciq|qos", n)
+            asking = re.search(r"aktivdir|aciqdir|baglidir|statusu|vezziyet|durum|\bmi\b|\bmu\b|aktivdirmi", n)
+            if asking or on is None or not (enable or disable):
+                st = ""
+                if a:
+                    st = ("Hesabınızda rominq hazırda aktivdir. " if on else "Hesabınızda rominq hazırda söndürülüb. ")
+                return reply(st + "Rominq xəttini Azercell tətbiqində aktivləşdirmək və ya deaktiv etmək olar. Səfərdən "
+                             "əvvəl təyinat ölkəsindəki tərəfdaş operatorları, şəbəkə rejimlərini və tarifləri yoxlayın. Bu "
+                             "söhbətdə rominq statusunu dəyişə bilmirəm.", "ROAM-01", "HP-01")
+            if enable and on:
+                return reply("Hesabınızda rominq artıq aktivdir, əlavə əməliyyat lazım deyil. Səfərdən əvvəl təyinat "
+                             "ölkəsindəki tərəfdaş operatorları və tarifləri yoxlayın.", "ROAM-01", "HP-01")
+            if enable:
+                return reply("Hesabınızda rominq hazırda söndürülüb. Mən bu söhbətdə rominqi aça bilmirəm, onu Azercell "
+                             "tətbiqində rominq xəttini aktivləşdirməklə açın. Sonra təyinat ölkəsindəki tərəfdaş "
+                             "operatorları və tarifləri yoxlayın.", "ROAM-01", "HP-01")
+            if on:
+                return reply("Hesabınızda rominq hazırda aktivdir. Mən bu söhbətdə rominqi söndürə bilmirəm, onu Azercell "
+                             "tətbiqində deaktiv edə bilərsiniz.", "ROAM-01", "HP-01")
+            return reply("Hesabınızda rominq artıq söndürülüb, əlavə əməliyyat lazım deyil.", "ROAM-01", "HP-01")
         return None
 
     # ---- alış: paket seçimi
