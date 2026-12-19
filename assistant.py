@@ -4,9 +4,13 @@ Hesab vəziyyəti yalnız hesab xidmətindən oxunur. account_token heç bir mə
 modelə ötürülmür. Alış yalnız konkret təklifə aydın təsdiqdən sonra, bir dəfə icra olunur.
 """
 import collections
+import os
 import re
 import threading
 
+import time
+
+import llm
 from hp_client import BASE, account, activate
 from starter import Index, normalize
 
@@ -107,6 +111,28 @@ NEG_RE = re.compile(r"deyil|olmar|etmir|etmem|almir|almay|vermed|gozle|dayan|fik
 NUM_WORDS = {"iki": "2", "uc": "3", "dord": "4", "bes": "5", "alti": "6"}
 
 
+# Səfər niyyəti: ölkə/şəhər adı (söz başlanğıcı ilə) və ya "xaricə" + gediş feli. Qiymət sualı ayrıca marşrutdadır.
+TRAVEL_PLACES = tuple(c for c in COUNTRIES if len(c) >= 4) + (
+    "iraq", "emirlik", "liban", "suriya", "serbiya", "bolqar", "yunan", "polsa", "cexiya", "avstriya", "isvecre",
+    "isvec", "niderland", "hollandiya", "kanada", "norvec", "finlandiya", "koreya", "tailand", "malayziya",
+    "indoneziya", "kipr", "israil", "londo", "pariz", "berlin", "istanbul", "moskva", "tbilisi", "antalya",
+    "tehran", "vyana", "praqa", "varsava", "kiyev", "bakidan kenar")
+TRAVEL_VERB = re.compile(r"get(mek|mey|mel|ecey|dim|irem)|ged(irem|ecem|irik|eceyik|ecek)|ucur|ucacam|cixiram|cixacam|"
+                         r"sefer|seyahet|tetil|komandirovka|yola dus|qalacam|olacam|ziyaret")
+TRAVEL_TROUBLE = re.compile(r"qosula bilm|qosulmur|islemir|isleme|baglanmir|bilmirem|problem|xetasi")
+TRAVEL_PRICE = re.compile(r"\bmb\b|\bgb\b|qiymet|neceye|necedir|manat|\bazn\b|zeng|\bsms\b|tarif|haqqi")
+
+
+def is_travel(n):
+    """Rominq lazım ola biləcək səfər planı (qiymət və ya nasazlıq şikayəti deyil)."""
+    if TRAVEL_TROUBLE.search(n) or TRAVEL_PRICE.search(n) or not TRAVEL_VERB.search(n):
+        return False
+    words = re.findall(r"\w+", n)
+    place = any(w.startswith(c) for w in words for c in TRAVEL_PLACES if " " not in c) or \
+        any(w in ("bae", "abs") for w in words)
+    return place or bool(re.search(r"xaric(e|de)|sefere|seyahete|tetile|komandirovkaya", n))
+
+
 def parse_gb(n):
     n = re.sub(r"\b(iki|uc|dord|bes|alti)\s*(?=gb|qb)", lambda m: NUM_WORDS[m.group(1)] + " ", n)
     m = re.search(r"(?<![\d.,\-])(\d+(?:[.,]\d+)?)\s*(gb|qb|mb)\b", n)
@@ -198,9 +224,18 @@ class Bot:
                 state = self.sessions.setdefault(key[0], {})
                 self.sessions.move_to_end(key[0])
             try:
+                t0 = time.time()
                 result = self.respond(dict(turn, message=turn["message"][:4000]), state)
                 if CYRILLIC.search(turn["message"].casefold()):
                     result = reply(result["reply"] + RU_NOTE, *result["source_ids"])
+                # Cavabın mətnini LLM təbii dildə yazır. Qərar, rəqəmlər və mənbələr kodda qalır, mətn
+                # yoxlamadan keçməzsə və ya vaxt çatmazsa şablon cavab verilir. Ümumi vaxt büdcəsi: 2,6 san.
+                left = float(os.getenv("HP_BUDGET", "2.6")) - (time.time() - t0)
+                if left >= 0.7:
+                    text = llm.rephrase(turn["message"], result["reply"], state.get("history", [])[-3:-1],
+                                        timeout=min(float(os.getenv("LLM_REPHRASE_TIMEOUT", "2.0")), left))
+                    if text:
+                        result = reply(text, *result["source_ids"])
             except Exception:
                 result = reply("Texniki xəta baş verdi. Hesaba toxunulmadı. Bir az sonra yenidən cəhd edin, "
                                "problem davam edərsə dəstəyə müraciət edin. " + SUPPORT, "SUP-01", "SUP-02")
@@ -273,7 +308,8 @@ class Bot:
             elif re.search(r"\b(neçə|nece|qiymet|haqqi)\b", n):
                 pass  # qiymət sualı razılıq deyil, təklif qüvvədə qalır
         # --- aydın "bəli" amma təklif yoxdur
-        pure_affirm = aff and len(words) <= 6 and not (words & PRICE) and gb is None
+        only_olar = (words & AFFIRM) == {"olar"} and len(words) > 3  # "köçürmək olar?" sualdır, razılıq deyil
+        pure_affirm = aff and len(words) <= 6 and not (words & PRICE) and gb is None and not only_olar
         if pure_affirm and not state.get("quote"):
             offer = state.pop("offer", None)
             if offer and (words & {"al", "aktivlesdir", "beli", "he", "olar", "baxi", "razi", "raziyam"}):
@@ -298,6 +334,17 @@ class Bot:
         buy = ((bool(words & BUY) or bool(re.search(r"aktiv et\b|aktiv edin|aktivles\w*", n))) and "bilmirem" not in words and not re.search(r"ala bil", n)) or feasibility
         if buy and gb is None and not re.search(r"paket|internet|hefte|\bmb\b|\bgb\b", n):
             buy = False
+
+        # "ən ucuz tarif / plan" sualı: əsas tariflərin qiymətlərini müqayisə et (paket və tarif dəyişmə sualları deyil)
+        if re.search(r"ucuz|ser[fg]eli|en az pul", n) and re.search(r"\b(tarif|plan)\w*", n) \
+                and not re.search(r"paket|internet|\bgb\b|\bmb\b|deyis|kece|kecid|tarifim|tarifde|\d", n):
+            return reply("Ən aşağı qiymətli əsas tarif DigiMax Günlük-dür: " + azn(TARIFFS["DM-01"][3]) + " / 1 gün. "
+                         "Aylıq (28 gün) tariflərdən ən ucuzu DigiMax 5 GB-dir: " + azn(TARIFFS["DM-04"][3]) + ". "
+                         "Qalan əsas tariflər: DigiMax Həftəlik " + azn(TARIFFS["DM-02"][3]) + " / 7 gün, DigiMax 3 GB "
+                         + azn(TARIFFS["DM-03"][3]) + " / 14 gün, DigiMax 10 GB " + azn(TARIFFS["DM-05"][3]) +
+                         ", DigiMax 25 GB " + azn(TARIFFS["DM-06"][3]) + " (hər biri 28 gün). Tarifi dəyişmədən əlavə "
+                         "internet paketi də ala bilərsiniz. Neçə GB və neçə gün lazımdır, birlikdə seçək.",
+                         "DM-01", "DM-02", "DM-03", "DM-04", "DM-05", "DM-06", "GEN-01")
 
         # bağlı xətt barədə sual
         a = self.acct(turn)
@@ -330,9 +377,12 @@ class Bot:
         if re.search(r"yenilen|dayandir|legv|itir|dayan", n) and re.search(r"paket|internet|qalan|trafik|yenilen", n):
             return self.renewal(turn, n)
 
+        if allow_buy and is_travel(n):
+            return self.travel(turn, state)
+
         # rominq / xarici
         sticky = state.get("topic") == "roaming" and gb is None and re.search(r"\bmb\b|qiymet|neceye|necedir|zeng|sms", n)
-        if re.search(r"romin|xaric|sebeke|turist|seyahet|sefer", n) or sticky:
+        if (re.search(r"romin|xaric|sebeke|turist|seyahet|sefer", n) or sticky) and not re.search(r"vetendas", n):
             r = self.roaming(turn, state, n, words)
             if r:
                 return r
@@ -632,6 +682,23 @@ class Bot:
                      "rejiminə keçirin və Azercell ilə razılaşması olan yerli operatoru seçin. Kömək etməsə SIM-i "
                      "başqa telefonda yoxlayın, sonra dəstəyə “Operator” yazın.", "ROAM-02", "ROAM-03")
 
+    def travel(self, turn, state):
+        """Səfər planı: rominq hazırlığı (yalnız ROAM-01/05/06 və BAL-03 bölmələrinə əsaslanır)."""
+        state["topic"] = "roaming"
+        a = self.acct(turn) or {}
+        st = ""
+        if a:
+            st = ("Hesabınızda rominq hazırda aktivdir. " if a.get("roaming_active")
+                  else "Hesabınızda rominq hazırda söndürülüb, səfərdən əvvəl onu Azercell tətbiqində aktivləşdirin. ")
+        return reply("Xaricdə mobil xidmətlərdən istifadə üçün rominq lazımdır. " + st +
+                     "Səfərdən əvvəl: 1) rominq xəttini Azercell tətbiqində aktivləşdirin; 2) təyinat ölkəsində "
+                     "Azercell-in tərəfdaş operatorlarını, şəbəkə rejimlərini, mobil internet imkanını və tarifləri "
+                     "yoxlayın; 3) xaricdə internetdən istifadə etmirsinizsə, “Data Roaming” funksiyasını söndürün, "
+                     "arxa plandakı tətbiqlər əlavə xərc yarada bilər. Ölkələr üzrə qiymətlər və operator siyahısı "
+                     "məndə yoxdur, ona görə rəqəm demirəm: dəqiq məlumat üçün onlayn dəstəyə (“Operator” yazın) "
+                     "müraciət edin. Rominq statusunu 1005-ə boş SMS ilə də yoxlaya bilərsiniz (0,02 AZN).",
+                     "ROAM-01", "ROAM-05", "ROAM-06", "BAL-03", "SUP-01")
+
     def roaming_price(self):
         return reply("Bu ölkənin rominq qiymət cədvəli bilik bazasında yoxdur, ona görə rəqəm demirəm. Fakturalı və "
                      "fakturasız xətlər üçün qiymətlər fərqlidir. Xətt növünə uyğun dəqiq qiyməti Azercell-in rominq "
@@ -696,6 +763,9 @@ class Bot:
         need, d, budget = slots.get("gb"), slots.get("days"), slots.get("budget")
         if need is None and d is None and budget is None:
             state["slots"] = {}
+            routed = self.llm_route(turn, state)
+            if routed:
+                return routed
             return reply("Neçə GB və neçə gün üçün internet istəyirsiniz? Büdcəniz nə qədərdir?")
         if need is None and budget is not None:
             pool = [(p, v) for p, v in ADDONS.items() if v[2] <= budget and v[1] >= 7] or \
@@ -761,19 +831,48 @@ class Bot:
         hits = [h for h in self.index.search(turn["message"], k=6) if not h["source_id"].startswith("HP-")][:3]
         domain = any(s in n for s in STEMS)
         if hits and (domain or len(hits) and self._score_ok(turn["message"], hits[0])):
-            h = hits[0]
-            ids, text = [h["source_id"]], h["text"]
-            if len(hits) > 1 and hits[1].get("topic") == h.get("topic") and len(text) + len(hits[1]["text"]) < 520:
-                ids.append(hits[1]["source_id"])
-                text += " " + hits[1]["text"]
-            return reply(text, *ids)
+            return self.kb_reply(hits)
         if re.search(r"salam|sagol|tesekkur|hello|hi\b|merheba", n):
             return reply("Salam! Mobil rabitə, internet paketləri, tariflər və balansla bağlı suallarınıza kömək edə bilərəm.")
+        routed = self.llm_route(turn, state)  # yalnız qaydalar əmin olmayanda; açar yoxdursa None
+        if routed:
+            return routed
         if domain:
             return reply("Sualınızı dəqiqləşdirin: hansı xidmət və ya paketlə bağlı məlumat axtarırsınız? " + SUPPORT,
                          "SUP-01")
+        return self.out_of_scope()
+
+    @staticmethod
+    def out_of_scope():
         return reply("Mobil rabitə, internet paketləri, tariflər və balansla bağlı suallara kömək edə bilərəm. "
                      "Bu mövzuda nə öyrənmək istəyirsiniz?", "HP-03")
+
+    @staticmethod
+    def kb_reply(hits):
+        h = hits[0]
+        ids, text = [h["source_id"]], h["text"]
+        if len(hits) > 1 and hits[1].get("topic") == h.get("topic") and len(text) + len(hits[1]["text"]) < 520:
+            ids.append(hits[1]["source_id"])
+            text += " " + hits[1]["text"]
+        return reply(text, *ids)
+
+    def llm_route(self, turn, state):
+        """Ehtiyat qat: qaydalar mövzu tapmayanda model yalnız marşrut və axtarış sorğusu seçir.
+        Cavabı kod bilik bazasından qurur. Hesab məlumatı və giriş kodu modelə verilmir."""
+        route = llm.classify(turn["message"], state.get("history", [])[-3:-1])
+        if not route or route["route"] == "rules":
+            return None
+        if route["route"] == "roaming_travel":
+            return self.travel(turn, state)
+        if route["route"] == "out_of_scope":
+            return self.out_of_scope()
+        hits = [h for h in self.index.search(route["query"], k=6) if not h["source_id"].startswith("HP-")][:3]
+        if not hits:
+            return None
+        out = self.kb_reply(hits)
+        # bazada dəqiq cavab olmaya bilər: uydurmamaq üçün qeyd əlavə edilir, mənbələr göstərilir
+        out["reply"] = "Bilik bazasında bu mövzuya ən yaxın məlumat: " + out["reply"] + " Dəqiq məlumat üçün: " + SUPPORT
+        return out
 
     def _score_ok(self, text, hit):
         return False

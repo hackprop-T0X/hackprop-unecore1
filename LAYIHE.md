@@ -30,7 +30,7 @@ python practice.py --url http://127.0.0.1:8080/chat --case 05
 ```
 
 `tests/` qovluğu:
-- `tests/scenarios.json`: 47 ssenari (söhbət addımları, gözlənilən cavab parçaları, mənbə kodları, hesabın son vəziyyəti).
+- `tests/scenarios.json`: 52 ssenari (söhbət addımları, gözlənilən cavab parçaları, mənbə kodları, hesabın son vəziyyəti).
 - `python tests/run_scenarios.py`: hamısını ayrı portlarda işlədir (`-v` cavabları göstərir, `S05 S12` seçilmişləri işlədir). Hər addımda ümumi yoxlamalar da var: format, mənbə kodlarının bilik bazasında olması, giriş kodunun cavabda görünməməsi, 3 saniyə həddi.
 - `python tests/check_deploy.py https://UNVAN`: yerləşdirilmiş tətbiqin smoke testi (`DEPLOY.md`).
 
@@ -62,6 +62,8 @@ Yeni ssenari əlavə etmək üçün `tests/scenarios.json` faylına eyni formatd
 **Xəta bərpası.** `503`, əlaqə kəsilməsi: əvvəlcə `GET /account` ilə `last_receipt` yoxlanır, alış baş veribsə təsdiq edilir, yoxsa qeyri-müəyyənlik bildirilir və yeni ödəniş yaradılmır. `activation_rejected`: həmin təklif təkrar göndərilmir. `stale_quote`: hesab yenidən oxunur və yeni təklif verilir.
 
 **Təkrar sorğu.** `(session_id, request_id)` açarı ilə cavab saxlanır. Eyni `request_id` eyni cavabı qaytarır, ikinci ödəniş yaranmır.
+
+**İsteğe bağlı LLM qatı (marşrut və cavab yazma).** Cavabın mətnini də model yazır (`HP_LLM_REPHRASE=0` bunu söndürür): kod qərarı, rəqəmləri və mənbələri verir, model yalnız ifadəni təbii edir, nəticə `safe_rewrite` ilə yoxlanılır. Ümumi vaxt büdcəsi `HP_BUDGET` (standart 2,6 san.). Marşrut qatı: `llm.py` yalnız `ANTHROPIC_API_KEY` mühit dəyişəni olanda aktivdir (model `LLM_MODEL`, standart `claude-haiku-5-5`; vaxt aşımı `LLM_TIMEOUT`, standart 1,6 san.; `HP_LLM=0` söndürür). Yalnız qaydalar və bilik bazası axtarışı əmin cavab tapmayanda (ümumi dəqiqləşdirmə və ya mövzudan kənar cavabdan əvvəl) mesaj modelə verilir; alış, təsdiq və qaydalarla cavablanan suallarda model çağırılmır. Model JSON ilə `rules`, `kb`, `roaming_travel` və ya `out_of_scope` seçir və `kb` üçün axtarış sorğusu yazır. Cavabı kod bilik bazasından qurur, `source_ids` yalnız oradan gəlir. Alış, təsdiq, hesab oxunuşu və imtina qaydaları həmişə kodla icra olunur. Modelə yalnız istifadəçi mesajı (və iki əvvəlki mesaj) göndərilir: giriş kodu, balans, tarif və hesab nömrəsi göndərilmir. Cavablar yaddaşda 512 mesaja qədər saxlanır. Test: `python tests/run_llm_tests.py` (yerli saxta serverlə).
 
 **Razılıq və imtina.** “Təsdiq edirəm” razılıq, “Təsdiq etmirəm”, “istəmirəm”, “vermirəm”, “ləğv et” isə imtinadır və təklifi silir. Mənfi rəqəmli sorğu (“-3 GB”) paket seçimi sayılmır.
 

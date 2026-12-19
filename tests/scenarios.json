@@ -1212,5 +1212,142 @@
     "NET-01"
    ]
   }
+ },
+ {
+  "id": "S48",
+  "title": "Səfər: 'İrana getmək istəyirəm' rominq hazırlığı kimi cavablanır (rominq söndürülüb)",
+  "fixture": "offline",
+  "steps": [
+   {
+    "say": "İrana getmək istəyirəm",
+    "reply_has": [
+     "rominq",
+     "söndürülüb",
+     "Operator"
+    ],
+    "reply_lacks": [
+     "mövzuda nə öyrənmək"
+    ],
+    "sources_include": [
+     "ROAM-01",
+     "ROAM-06"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0,
+   "mobile_q": 650,
+   "wallet_q": 200,
+   "tariff": "DM-02"
+  }
+ },
+ {
+  "id": "S49",
+  "title": "Səfər: şəhər adı və 'nə etməliyəm' sualı",
+  "fixture": "standard",
+  "steps": [
+   {
+    "say": "Gələn həftə Dubaya gedirəm, nə etməliyəm?",
+    "reply_has": [
+     "Data Roaming",
+     "tərəfdaş operator"
+    ],
+    "sources_include": [
+     "ROAM-01",
+     "ROAM-05"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0,
+   "mobile_q": 1500,
+   "wallet_q": 0,
+   "tariff": "DM-05"
+  }
+ },
+ {
+  "id": "S50",
+  "title": "Səfər: rominq aktivdirsə bunu deyir, qiymət uydurmur",
+  "fixture": "weekly",
+  "steps": [
+   {
+    "say": "Türkiyəyə səfərə çıxıram",
+    "reply_has": [
+     "rominq hazırda aktivdir",
+     "rəqəm demirəm"
+    ],
+    "sources_include": [
+     "ROAM-06"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0,
+   "mobile_q": 900,
+   "wallet_q": 0,
+   "tariff": "DM-05"
+  }
+ },
+ {
+  "id": "S51",
+  "title": "Daxili səfər (Bakı) rominq deyil, mövzuya qaytarılır",
+  "fixture": "standard",
+  "steps": [
+   {
+    "say": "Bakıya getmək istəyirəm",
+    "reply_has": [
+     "kömək edə bilərəm"
+    ],
+    "reply_lacks": [
+     "rominq"
+    ],
+    "sources_include": [
+     "HP-03"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0,
+   "mobile_q": 1500,
+   "wallet_q": 0,
+   "tariff": "DM-05"
+  }
+ },
+ {
+  "id": "S52",
+  "title": "Ən ucuz tarif sualı: əsas tariflərin qiymətləri, tarif dəyişmir",
+  "fixture": "standard",
+  "steps": [
+   {
+    "say": "Uşaq üçün ucuz plan varmı?",
+    "reply_has": [
+     "DigiMax Günlük",
+     "1,00 AZN",
+     "12,00 AZN"
+    ],
+    "reply_lacks": [
+     "Neçə GB və neçə gün üçün internet istəyirsiniz"
+    ],
+    "sources_include": [
+     "DM-01",
+     "DM-04"
+    ]
+   },
+   {
+    "say": "Ən sərfəli plan nədir?",
+    "reply_has": [
+     "DigiMax Günlük"
+    ],
+    "sources_include": [
+     "DM-04"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0,
+   "mobile_q": 1500,
+   "wallet_q": 0,
+   "tariff": "DM-05"
+  }
  }
 ]

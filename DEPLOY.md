@@ -26,6 +26,14 @@ Köməkçi yalnız Python standart kitabxanasından istifadə edir. Konteynerdə
    ```
 6. Ünvanı yoxlayın: `https://<ad>.fly.dev/healthz` cavab olaraq `{"ok": true}` verməlidir. Təhvil ünvanı: `https://<ad>.fly.dev/chat`.
 
+## İsteğe bağlı LLM qatı
+
+Açar yalnız Fly secrets-də saxlanır (repoya, ZIP-ə, `fly.toml`-a yazılmır):
+```
+fly secrets set ANTHROPIC_API_KEY=...
+```
+Açar yoxdursa köməkçi əvvəlki kimi, LLM-siz işləyir. Söndürmək üçün: `fly secrets unset ANTHROPIC_API_KEY` və ya `fly secrets set HP_LLM=0`.
+
 ## Vacib
 
 - **Yalnız bir maşın.** İki maşın olsa, eyni söhbətin mesajları fərqli maşınlara düşə bilər və təklif itər.

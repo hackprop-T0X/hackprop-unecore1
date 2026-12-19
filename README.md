@@ -3,7 +3,8 @@
 **HackProp 2026 · komanda UneCore · kod T04.** Eyni köməkçi iki yerdə işləyir: veb çat səhifəsi (`GET /`) və təşkilatçıların yoxlaması üçün `POST /chat`.
 
 ## Memarlıq
-- **Deterministik, qayda-əsaslı Python.** LLM, RAG, embedding və xarici API yoxdur, yalnız standart kitabxana. Alış, büdcə, ödəniş bölgüsü, 95% qaydası və təsdiq kodla icra olunur.
+- **Deterministik, qayda-əsaslı Python.** Alış, büdcə, ödəniş bölgüsü, 95% qaydası və təsdiq kodla icra olunur, yalnız standart kitabxana istifadə olunur.
+- **LLM ilə cavab yazma və marşrutlaşdırma (`llm.py`, `ANTHROPIC_API_KEY` təyin edilərsə).** Qərarlar kodda qalır: alış, təsdiq, imtina, hesab oxunuşu, məbləğlər və `source_ids`. Model (1) qaydaların tapmadığı suallarda mövzunu seçir, (2) hər cavabın mətnini təbii Azərbaycan dilində yazır. Yazılmış mətn kodla yoxlanılır: draft-dakı bütün rəqəmlər və kodlar saxlanılmalı, yeni rəqəm əlavə olunmamalı, təsdiq sualı itməməli, icra olunmayan əməliyyat icra olunmuş kimi göstərilməməlidir. Yoxlamadan keçməzsə, xəta və ya vaxt büdcəsi (2,6 san.) aşılarsa, şablon cavab verilir. Modelə giriş kodu verilmir.
 - **Bilik bazası:** `kb/jsonl` bölmələri üzərində leksik (BM25 tipli) axtarış. Hər cavabda yalnız onu əsaslandıran `source_ids` verilir. Bazada olmayan məlumat (məsələn ölkə üzrə rominq qiyməti) uydurulmur, dəstəyə yönləndirilir.
 - **Hesab yalnız hesab xidmətindən oxunur** (`HP_URL`). `account_token` jurnala, cavaba, brauzerə və modelə düşmür.
 - **Təhlükəsiz alış:** konkret təklif, sonra açıq razılıq, hesab yenidən oxunur, `POST /activate`. İmtina və ya düzəliş köhnə təklifi silir. Eyni `request_id` təkrar ödəniş yaratmır. 503 halında əvvəlcə `last_receipt` yoxlanır.
@@ -13,7 +14,9 @@
 ```sh
 python service.py        # sınaq hesab xidməti (HP_URL verilibsə lazım deyil)
 python app.py            # http://127.0.0.1:8080/  və  POST /chat
-python tests/run_scenarios.py   # 47 ssenari
+python tests/run_scenarios.py   # 52 ssenari
+python tests/run_llm_tests.py   # LLM qatı (saxta serverlə, real API lazım deyil)
+python tests/measure_chat.py    # real açarla tam söhbət: vaxt və LLM/şablon
 python check_public.py   # 10 açıq nümunə
 ```
 Ətraflı: [LAYIHE.md](LAYIHE.md), yerləşdirmə: [DEPLOY.md](DEPLOY.md).
