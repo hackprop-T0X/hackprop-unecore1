@@ -30,7 +30,7 @@
 ```sh
 python service.py        # sınaq hesab xidməti (HP_URL verilibsə lazım deyil)
 python app.py            # http://127.0.0.1:8080/  və  POST /chat
-python tests/run_scenarios.py   # 55 ssenari
+python tests/run_scenarios.py   # 57 ssenari
 python tests/run_llm_tests.py   # LLM qatı (saxta serverlə, real API lazım deyil)
 python tests/measure_chat.py    # real açarla tam söhbət: vaxt və LLM/şablon
 python check_public.py   # 10 açıq nümunə

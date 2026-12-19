@@ -1471,5 +1471,68 @@
    "wallet_q": 0,
    "tariff": "DM-05"
   }
+ },
+ {
+  "id": "S56",
+  "title": "Çoxmərhələli kontekst: rominq mövzusunda qısa follow-up LINE-04-ə düşmür",
+  "fixture": "standard",
+  "steps": [
+   {
+    "say": "rouming aktivdir?",
+    "reply_has": [
+     "rominq"
+    ],
+    "sources_include": [
+     "ROAM-01"
+    ]
+   },
+   {
+    "say": "nece aktiv edim?",
+    "reply_has": [
+     "rominq",
+     "Azercell tətbiqində"
+    ],
+    "sources_include": [
+     "ROAM-01"
+    ],
+    "sources_exclude": [
+     "LINE-04"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0
+  }
+ },
+ {
+  "id": "S57",
+  "title": "Qeyri-müəyyən 'ödəmək istəyirəm': aydınlaşdırıcı sual, Aztelekom/fiber cavabı yoxdur",
+  "fixture": "standard",
+  "steps": [
+   {
+    "say": "odemek isteyirem",
+    "reply_has": [
+     "Hansı xidmət"
+    ],
+    "sources_exclude": [
+     "FIB-01",
+     "FIB-02",
+     "HP-03"
+    ]
+   },
+   {
+    "say": "Ödəniş etmək istəyirəm",
+    "reply_has": [
+     "Hansı xidmət"
+    ],
+    "sources_exclude": [
+     "FIB-01",
+     "FIB-02"
+    ]
+   }
+  ],
+  "expect": {
+   "purchases": 0
+  }
  }
 ]

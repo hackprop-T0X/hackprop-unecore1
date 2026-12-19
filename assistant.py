@@ -519,6 +519,10 @@ class Bot:
         if r:
             return r
 
+        # Aztelekom ev interneti / optik: mobil paket tövsiyəsinə düşməsin
+        if gb is None and self.FIBER.search(n):
+            return self.kb_answer(turn, state, n, words)
+
         # tövsiyə / qiymət / dəqiqləşdirmə
         if gb is not None or days is not None or budget is not None or re.search(r"internet|paket", n):
             slots = state.setdefault("slots", {})
@@ -535,6 +539,12 @@ class Bot:
 
     # ---- əlavə marşrutlar
     def extras(self, turn, state, n, words, gb, a):
+        if re.search(r"\bode(mek|yim|meliyem|me etmek)|odenis etmek|odenis edim|borcumu|borc ode", n) \
+                and not re.search(r"paket|internet|balans|artir|yukle|kart|pulqab|tarif|nomre|xett|romin|qebz|"
+                                  r"baş tut|bas tut|ugursuz|rədd|redd|geri|tutuldu", n):
+            return reply("Hansı xidmət üçün ödəniş etmək istəyirsiniz: mobil balansı artırmaq, əlavə internet paketi "
+                         "almaq, yoxsa başqa xidmət? Dəqiqləşdirin, istəsəniz canlı nümayəndə üçün “Operator” yazın.",
+                         "PAY-01", "SUP-01")
         if re.search(r"sen kimsen|kimsen|adin ne|nə edə bilərsən|ne ede bilersen|ne bilirsen|kimin|sen nesen", n):
             return reply("Mən Azercell-in sınaq köməkçisiyəm: internet paketləri, tariflər, balans, rominq və dəstək "
                          "barədə məlumat verirəm. Razılığınızla həftəlik 2 GB, 28 günlük 3 GB və ya 6 GB əlavə internet "
@@ -603,11 +613,15 @@ class Bot:
             if a:
                 return reply("Hesabınızda əlavə internet paketi yoxdur. Tarifdaxili internetin qalığı üçün 2525-ə "
                              "“BALANS” göndərin, *100# yığın və ya Azercell tətbiqinə baxın.", "NET-28")
-        if re.search(r"romin", n) and re.search(r"aktiv|baglat|deaktiv|sondur|acim|\bac\b|qos|aktivles", n) \
+        roaming_followup = (state.get("topic") == "roaming" and len(words) <= 6 and gb is None
+                            and not re.search(r"paket|internet|tarif|xett|nomre|sim\b|esim|balans|kart|pulqab|borc", n))
+        if (re.search(r"romin", n) or roaming_followup) \
+                and re.search(r"aktiv|baglat|deaktiv|sondur|acim|\bac\b|acmaq|qos|aktivles", n) \
                 and not re.search(r"islemir|qosula bilm|qosulmur|bilmir|baglanmir|sebeke", n):
+            state["topic"] = "roaming"  # sonrakı qısa sualların kontekstdən çıxmaması üçün
             on = a.get("roaming_active") if a else None
             disable = re.search(r"deaktiv|sondur|baglat|bagla\b|legv|kesin", n)
-            enable = not disable and re.search(r"aktivles|aktiv et|aktiv edin|\bac\b|acim|\baciq|qos", n)
+            enable = not disable and re.search(r"aktiv|\bac\b|acim|acmaq|\baciq|qos", n)
             asking = re.search(r"aktivdir|aciqdir|baglidir|statusu|vezziyet|durum|\bmi\b|\bmu\b|aktivdirmi", n)
             if asking or on is None or not (enable or disable):
                 st = ""
@@ -959,8 +973,18 @@ class Bot:
         return reply(txt, *ids)
 
     # ---- bilik bazası
+    FIBER = re.compile(r"optik|aztelekom|fiber|adsl|ev internet|evde|ev telefon|televiz|\btv\b|modem|router|pon\b")
+
+    def clean_hits(self, hits, n):
+        """Mövzusu sualla uyuşmayan nəticələri atır (məs. fiber/Aztelekom bölməsi yalnız ev interneti sualında)."""
+        return [h for h in hits if not (h["source_id"].startswith("FIB") and not self.FIBER.search(n))]
+
     def kb_answer(self, turn, state, n, words):
-        hits = [h for h in self.index.search(turn["message"], k=6) if not h["source_id"].startswith("HP-")][:3]
+        query = turn["message"]
+        hist = state.get("history", [])
+        if len(words) <= 5 and len(hist) >= 2 and re.search(r"\b(nece|necə|niye|niyə|harada|bes|bəs|hansi|yene|onu|bunu|ora|orada|o zaman|ya)\b", n):
+            query = hist[-2] + " " + query  # qısa follow-up: əvvəlki sualın mövzusunda qalır
+        hits = self.clean_hits([h for h in self.index.search(query, k=6) if not h["source_id"].startswith("HP-")], n)[:3]
         domain = any(s in n for s in STEMS)
         if hits and (domain or len(hits) and self._score_ok(turn["message"], hits[0])):
             return self.kb_reply(hits)
@@ -998,7 +1022,8 @@ class Bot:
             return self.travel(turn, state)
         if route["route"] == "out_of_scope":
             return self.out_of_scope()
-        hits = [h for h in self.index.search(route["query"], k=6) if not h["source_id"].startswith("HP-")][:3]
+        hits = self.clean_hits([h for h in self.index.search(route["query"], k=6) if not h["source_id"].startswith("HP-")],
+                               normalize(turn["message"]) + " " + normalize(route["query"]))[:3]
         if not hits:
             return None
         out = self.kb_reply(hits)

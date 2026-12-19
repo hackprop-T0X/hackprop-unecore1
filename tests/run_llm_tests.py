@@ -112,7 +112,7 @@ def main():
         # 1. açar yoxdur: model çağırılmır, davranış dəyişmir
         llm._cache.clear()
         r, _ = ask("standard", ["Evdə optik internet qoşdurmaq istəyirəm"])
-        check("açarsız: model çağırılmır", not SEEN and "Neçə GB" in r["reply"], SEEN)
+        check("açarsız: model çağırılmır, optik sualı Aztelekom (FIB) bölməsinə gedir", not SEEN and r["source_ids"] and r["source_ids"][0].startswith("FIB"), SEEN)
         r, _ = ask("standard", ["Mənə bir şeir yaz."])
         check("açarsız: mövzudan kənar HP-03", r["source_ids"] == ["HP-03"])
 
@@ -138,7 +138,7 @@ def main():
             t0 = time.time()
             r, _ = ask("standard", ["Evdə optik internet qoşdurmaq istəyirəm"])
             dt = time.time() - t0
-            check(f"xəta rejimi {mode}: əvvəlki cavab, 3 san.-dən tez", "Neçə GB" in r["reply"] and dt < 3.0,
+            check(f"xəta rejimi {mode}: əvvəlki cavab, 3 san.-dən tez", "Aztelekom" in r["reply"] and dt < 3.0,
                   (r["reply"][:50], round(dt, 2)))
         time.sleep(14)  # yavaş rejimdə növbədə qalan sorğular (mock tək axınlıdır) bitsin
         MODE["v"] = "ok"
