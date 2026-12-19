@@ -125,6 +125,7 @@ PRICE = {"nece", "neceye", "necedir", "qiymet", "qiymeti", "haqqi", "manat", "az
          "ucuzu", "sergili", "hansi", "tovsiye", "muqayise", "budce", "nedir", "ne"}
 COMPARE = re.compile(r"muqayise|serfeli|ne alim|hansini alim|hansi paketi? (alim|ala bil|lazim|uygun|yaxsi|secim|secmeliyem)|"
                      r"hansi paket\b|balansima gore|neye catir|neye catar|ne ala bilerem|ne almaq olar")
+TRANSACTIONAL = re.compile(r"təsdiq|aktivləşdirildi|tutulacaq|tutuldu|rədd|toxunulmad", re.I)
 STEMS = ("internet", "paket", "tarif", "balans", "zeng", "sms", "xett", "nomre", "romin", "azercell",
          "digimax", "premium", "kart", "odenis", "destek", "operator", "esim", "asan", "kinon",
          "yandex", "mb", "gb", "manat", "azn", "pul", "hesab", "qosul", "yenilen", "sim", "usd",
@@ -346,11 +347,17 @@ class Bot:
                 # Cavabın mətnini LLM təbii dildə yazır. Qərar, rəqəmlər və mənbələr kodda qalır, mətn
                 # yoxlamadan keçməzsə və ya vaxt çatmazsa şablon cavab verilir. Ümumi vaxt büdcəsi: 2,6 san.
                 left = float(os.getenv("HP_BUDGET", "2.2")) - (time.time() - t0)
+                text = None
                 if left >= 0.7:
                     text = llm.rephrase(turn["message"], result["reply"], state.get("history", [])[-3:-1],
                                         timeout=min(float(os.getenv("LLM_REPHRASE_TIMEOUT", "1.8")), left))
-                    if text:
-                        result = reply(text, *result["source_ids"])
+                if text:
+                    result = reply(text, *result["source_ids"])
+                elif llm.enabled() and os.getenv("HP_TEMPLATES", "0") != "1" and not TRANSACTIONAL.search(result["reply"]):
+                    # Şablon cavab verilmir: model cavab hazırlaya bilməyibsə istifadəçi yenidən soruşur.
+                    # İstisna: ödəniş təklifi, təsdiq sualı, alış nəticəsi və imtina mətni həmişə kodun yoxlanmış mətni ilə verilir
+                    # (təklifi görmədən "bəli" demək və ya icra olunmuş alışı gizlətmək olmaz). HP_TEMPLATES=1 köhnə davranışı qaytarır.
+                    result = reply("Cavabı hazırlayarkən gecikmə oldu. Zəhmət olmasa sualınızı bir də göndərin.", *result["source_ids"])
             except Exception:
                 result = reply("Texniki xəta baş verdi. Hesaba toxunulmadı. Bir az sonra yenidən cəhd edin, "
                                "problem davam edərsə dəstəyə müraciət edin. " + SUPPORT, "SUP-01", "SUP-02")

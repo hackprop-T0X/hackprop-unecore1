@@ -87,6 +87,7 @@ Model yalnız marşrut seçir və cavabı təbii dildə yazır; ödəniş qərar
 - Claude: `ANTHROPIC_API_KEY` (model `claude-haiku-5-5`, `LLM_MODEL` ilə dəyişir).
 - OpenAI: `OPENAI_API_KEY` + `LLM_MODEL=gpt-6-luna` (+ istəyə görə `LLM_REASONING=low`, `LLM_VERBOSITY=low`). Yalnız OpenAI açarı varsa avtomatik seçilir, ya da `LLM_PROVIDER=openai`.
 Açarlar yalnız Fly secrets-dədir. Hansı provayderin işlədiyi `/healthz?llm=1` cavabında görünür (`provider`, `model`, açar göstərilmir). Yoxlama: `python tests/check_openai_provider.py`.
+Şablon cavab: LLM açıqdırsa və cavab yaza bilməyibsə, adi suallarda şablon göstərilmir, istifadəçidən sualı təkrar göndərmək xahiş olunur. Ödəniş təklifi, təsdiq sualı, alış nəticəsi və imtina mətni təhlükəsizlik üçün həmişə kodun yoxlanmış mətni ilə verilir. `HP_TEMPLATES=1` köhnə davranışı (şablon ehtiyatı) qaytarır. Yoxlama: `python tests/check_no_template.py`.
 
 ## Məhdudiyyətlər
 

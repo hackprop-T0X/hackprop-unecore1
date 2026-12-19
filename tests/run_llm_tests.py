@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 os.environ.pop("ANTHROPIC_API_KEY", None)
+os.environ["HP_TEMPLATES"] = "1"  # bu fayl şablon ehtiyatını yoxlayır
 import llm  # noqa: E402
 from assistant import Bot  # noqa: E402
 from hp_client import request  # noqa: E402
