@@ -102,7 +102,13 @@ COUNTRIES = ("turkiye", "turkey", "dubay", "bae", "gurcustan", "gurcistan", "rus
              "ispaniya", "pakistan", "hindistan", "misir", "qazaxistan", "ozbekistan", "belcika")
 
 
+NEG_RE = re.compile(r"deyil|olmar|etmir|etmem|almir|almay|vermed|gozle|dayan|fikrimi|bahadir|cox gelir|"
+                    r"qerarsiz|dusunecey|yanlis|narazi")
+NUM_WORDS = {"iki": "2", "uc": "3", "dord": "4", "bes": "5", "alti": "6"}
+
+
 def parse_gb(n):
+    n = re.sub(r"\b(iki|uc|dord|bes|alti)\s*(?=gb|qb)", lambda m: NUM_WORDS[m.group(1)] + " ", n)
     m = re.search(r"(?<![\d.,\-])(\d+(?:[.,]\d+)?)\s*(gb|qb|mb)\b", n)
     if not m:
         return None
@@ -174,7 +180,7 @@ class Retriever(Index):
 class Bot:
     def __init__(self, base=BASE):
         self.base = base
-        self.index = Retriever(optional=True)
+        self.index = Retriever(optional=False)
         self.cache = collections.OrderedDict()
         self.sessions = collections.OrderedDict()
         self.locks = collections.defaultdict(threading.RLock)
@@ -242,14 +248,15 @@ class Bot:
         elif re.search(r"pulqab", n) and re.search(r"istifade ede bil|ola biler|razi|icaze|olar", n):
             state.pop("no_wallet", None)
         quote = state.get("quote")
-        neg = bool(words & NEGATE) and not ("bilmirem" in words)
+        hard_neg = bool(NEG_RE.search(n)) and "bilmirem" not in words
+        neg = (bool(words & NEGATE) or hard_neg) and not ("bilmirem" in words)
         aff = bool(words & AFFIRM) or bool(re.search(r"aktiv et\b|aktiv edin|tesdiq", n))
         buy_words = bool(words & BUY)
         gb = parse_gb(n)
 
         # --- gözləyən təklif
         if quote:
-            if neg and not (aff and not (words & {"yox", "xeyr", "istemirem", "etme", "etmeyin", "legv", "imtina", "etmirem", "etmirik", "etmiram", "vermirem"})):
+            if neg and (hard_neg or not (aff and not (words & {"yox", "xeyr", "istemirem", "etme", "etmeyin", "legv", "imtina", "etmirem", "etmirik", "etmiram", "vermirem"}))):
                 newpid = self.pack_for(gb, parse_days(n)) if gb is not None else None
                 if newpid and newpid != quote["pack_id"]:
                     state.pop("quote", None)
@@ -276,6 +283,9 @@ class Bot:
             return reply(head + ", ona görə heç nə aktivləşdirmədim. Yeni təklif istəyirsiniz? Hansı paketi "
                          "almaq istədiyinizi yazın.")
 
+        if (state.get("offer") and not state.get("quote") and gb is None
+                and re.search(r"yeniden|yene\b|tekrar|cehd|bir daha", n) and not (words & NEGATE)):
+            return self.start_quote(turn, state, state["offer"])
         out = self.info_flow(turn, state, n, words, allow_buy=True)
         if re.search(r"axmaq|yararsiz|bilmirsen|ehmeq|sefsen|lazimsiz|berbad|rezil|bezdim|mal\b", n):
             out = reply("Narahatlığa görə üzr istəyirəm. " + out["reply"], *out["source_ids"])
@@ -284,7 +294,7 @@ class Bot:
     # ---- informasiya və alış axını
     def info_flow(self, turn, state, n, words, allow_buy):
         gb, days, budget = parse_gb(n), parse_days(n), parse_budget(n)
-        feasibility = bool(re.search(r"(kece|ala|almaq|qosula|aktiv ede) bil(er|irem|erem)|mumkun(dur| deyil)?|olar mi|ola biler|kecmek|kecim|kece\b", n)) and gb is not None
+        feasibility = bool(re.search(r"(kece|ala|almaq|qosula|aktiv ede|odeye) bil(er|irem|erem)|mumkun(dur| deyil)?|olar mi|ola biler|kecmek|kecim|kece\b", n)) and gb is not None
         buy = ((bool(words & BUY) or bool(re.search(r"aktiv et\b|aktiv edin|aktivles\w*", n))) and "bilmirem" not in words and not re.search(r"ala bil", n)) or feasibility
         if buy and gb is None and not re.search(r"paket|internet|hefte|\bmb\b|\bgb\b", n):
             buy = False
@@ -566,6 +576,7 @@ class Bot:
         if err == "insufficient_funds":
             return reply("Vəsait kifayət etmir, ödəniş edilmədi. Hesab dəyişmədi.", "HP-05")
         if err == "activation_rejected":
+            state["offer"] = q["pack_id"]
             return reply("Ödəniş baş tutmadı, paket aktivləşdirilmədi və hesab dəyişmədi. Həmin təklifi təkrar "
                          "göndərmirəm. İstəsəniz yeni təklif hazırlayım və yenidən təsdiq alım.", "HP-07", "HP-08")
         return reply("Alış mümkün olmadı, hesab dəyişmədi. " + SUPPORT, "HP-08", "SUP-01")
@@ -661,7 +672,8 @@ class Bot:
         how_to = re.search(r"necə yoxla|nece yoxla|yoxlamaq|sorgu|ussd|kod", n)
         if how_to:
             return None
-        if re.search(r"balans|pulqab|wallet", n) and asks_value and not re.search(r"yukle|artir|odenis|kart", n):
+        if (re.search(r"balans|pulqab|wallet", n) and asks_value and not re.search(r"yukle|artir|odenis|kart", n)
+                and parse_gb(n) is None):
             a = self.acct(turn)
             if not a:
                 return reply("Hesab məlumatını hazırda oxuya bilmədim. Bir az sonra yenidən cəhd edin.")
