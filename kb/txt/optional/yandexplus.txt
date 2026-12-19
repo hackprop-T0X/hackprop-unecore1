@@ -1,0 +1,20 @@
+[YAN-01] Abunəyə daxil olan xidmətlər
+Yandex Plus abunəsi Kinopoisk-də film və seriallara, Yandex Music-də musiqi və podkastlara, Yandex Books-da kitab və audiokitablara çıxış verir.
+
+[YAN-02] Qiymət və sınaq müddəti
+Günlük abunə ƏDV daxil 0,25 AZN, aylıq abunə 3,99 AZN-dir. Ödəniş müvafiq olaraq hər gün və ya hər 30 gündən bir tutulur. 30 günlük pulsuz sınaq müddəti hər Azercell nömrəsinə yalnız bir dəfə verilir.
+
+[YAN-03] Qoşulma kanalları
+Azercell tətbiqində “Tətbiqlər” bölməsindən Yandex Plus-a qoşulma üsulu Android istifadəçiləri üçün göstərilib. Digər kanallar azercell.com saytı, 5055 nömrəsinə SMS və qısa əmrlərdir.
+
+[YAN-04] Aylıq və günlük qoşulma əmrləri
+Aylıq Yandex Plus üçün *502# və ya 5055-ə “Start Ay+”, günlük abunə üçün *505# və ya 5055-ə “Start gun” göndərilməsi nəzərdə tutulur.
+
+[YAN-05] Yandex ID tələbi
+Abunənin aktivləşməsi üçün Yandex ID lazımdır. Azercell tətbiqində qoşulma zamanı qeyd edilən nömrə ilə Yandex ID yaratmaq mümkündür.
+
+[YAN-06] Abunəni ləğv etmək
+Aylıq Yandex Plus üçün *503# və ya 5055-ə “Stop Ay+”, günlük abunə üçün *504# və ya 5055-ə “Stop gun” istifadə olunur. Tətbiqdə “Məhsullar” bölməsindən də abunəni dayandırmaq olar. Deaktivləşdirmə dərhal qüvvəyə minir.
+
+[YAN-07] Cihaz və internet tələbləri
+Xidmətlər smartfon, planşet, noutbuk, kompüter və smart-televizorda işləyir. Onlayn istifadə üçün aktiv internet paketi və ya Wi-Fi lazımdır. Məzmunu əvvəlcədən endirib sonradan internetsiz istifadə etmək olar.

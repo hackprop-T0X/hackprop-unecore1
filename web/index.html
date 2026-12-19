@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azercell köməkçisi</title>
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--mute:#5d6b7c;--line:#e2e7ee;--brand:#6a1b9a;--brand2:#8e24aa;--ok:#12805c;--warn:#b45309;--bad:#b42318}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px}
+  header h1{font-size:18px;margin:0;font-weight:650}
+  header small{opacity:.85}
+  main{display:grid;grid-template-columns:1fr 320px;gap:16px;max-width:1100px;margin:16px auto;padding:0 16px}
+  @media(max-width:860px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+  #chat{display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:460px}
+  #log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:82%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+  .me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+  .bot{align-self:flex-start;background:#f1f3f7;border-bottom-left-radius:4px}
+  .src{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:12px;border:1px solid var(--line);background:#fff;color:var(--brand);padding:2px 8px;border-radius:999px;cursor:pointer}
+  .chip:hover{background:#f3e8fa}
+  .srcbox{margin-top:6px;font-size:13px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .quote{align-self:flex-start;width:min(82%,460px);border:2px solid var(--brand);border-radius:14px;padding:12px 14px;background:#fbf5fe}
+  .quote h3{margin:0 0 6px;font-size:15px}
+  .split{display:flex;gap:8px;margin:8px 0}
+  .split div{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+  .split b{display:block;font-size:17px}
+  .split span{display:block;font-size:12px;color:var(--mute)}
+  .split .wal{border-color:#d6b3e6}
+  .nowallet .wal{opacity:.55}
+  .sum{font-weight:600;margin:4px 0}
+  .row{display:flex;gap:8px;margin-top:8px}
+  button{font:inherit;border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+  .yes{background:var(--ok);color:#fff}.no{background:#fff;border:1px solid var(--line);color:var(--bad)}
+  form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+  input[type=text]{flex:1;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+  .send{background:var(--brand);color:#fff}
+  .sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+  .sugg button{background:#fff;border:1px solid var(--line);color:var(--ink);font-size:13px;padding:5px 10px;border-radius:999px}
+  aside{padding:16px;display:flex;flex-direction:column;gap:12px;align-self:start}
+  aside h2{margin:0;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+  .kv{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:5px 0}
+  .big{font-size:22px;font-weight:650}
+  select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;width:100%}
+  .pill{font-size:12px;padding:2px 8px;border-radius:999px}
+  .on{background:#e6f6f0;color:var(--ok)}.off{background:#fdecea;color:var(--bad)}
+  .note{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Azercell köməkçisi</h1><small>Tarif, internet paketi, balans və rominq sualları</small></div>
+</header>
+<main>
+  <section class="card" id="chat">
+    <div id="log" aria-live="polite"></div>
+    <div class="sugg" id="sugg"></div>
+    <form id="f" autocomplete="off">
+      <input type="text" id="msg" placeholder="Mesajınızı yazın…" maxlength="500" autofocus>
+      <button class="send" type="submit">Göndər</button>
+    </form>
+  </section>
+  <aside class="card">
+    <h2>Hesabınız (sınaq)</h2>
+    <div><div class="note">Mobil balans</div><div class="big" id="mobile">—</div></div>
+    <div><div class="note">Pulqabı (HackProp Wallet)</div><div class="big" id="wallet">—</div></div>
+    <div class="kv"><span>Tarif</span><b id="tariff">—</b></div>
+    <div class="kv"><span>Xətt</span><span id="line" class="pill">—</span></div>
+    <div class="kv"><span>Rominq</span><span id="roam" class="pill">—</span></div>
+    <div class="kv"><span>Alışlar</span><b id="buys">0</b></div>
+    <div id="packs" class="note"></div>
+    <h2>Yeni söhbət</h2>
+    <select id="fixture"></select>
+    <button class="send" id="reset">Yeni hesabla başla</button>
+    <div class="note">Ödənişlər şərtidir. Real pul tutulmur. Cavabların altındakı kodlara basaraq mənbəyə baxın.</div>
+  </aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const azero='0,00 AZN';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sid=null, busy=false;
+const sugg=["Həftəlik 2 GB neçəyədir?","28 günlük 3 GB əlavə internet al","Mobil balansım nə qədərdir?","Xaricdəyəm, şəbəkəyə qoşula bilmirəm","Ən ucuz 6 GB paket hansıdır?"];
+sugg.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);$('sugg').appendChild(b)});
+fetch('/ui/fixtures',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(d=>{
+  const names={standard:"Standart (15 AZN, pulqabı 0)",split:"Bölünmüş ödəniş (6 + 5 AZN)",exact:"Dəqiq 4 AZN",wallet:"Yalnız pulqabı",low:"Cəmi 3,99 AZN",blocked:"Birtərəfli bağlı xətt",weekly:"Aktiv həftəlik paket",offline:"Rominq söndürülüb",used94:"6 GB paketin 94%-i",used95:"6 GB paketin 95%-i",reject_once:"İlk ödəniş rədd edilir",lost_once:"Cavab itir (503)"};
+  d.fixtures.forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=names[f]||f;$('fixture').appendChild(o)});
+  $('fixture').value='split';
+});
+function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;$('log').appendChild(d);$('log').scrollTop=1e9;return d}
+function addBot(r){
+  const d=add('bot',r.reply);
+  if(r.sources&&r.sources.length){
+    const s=document.createElement('div');s.className='src';
+    r.sources.forEach(x=>{const c=document.createElement('span');c.className='chip';c.textContent=x.id;c.title=x.title;
+      c.onclick=()=>{const old=d.querySelector('.srcbox');if(old)old.remove();const b=document.createElement('div');b.className='srcbox';b.textContent=x.id+' · '+x.title+': '+x.text;d.appendChild(b)};s.appendChild(c)});
+    d.appendChild(s);
+  }
+  if(r.quote){
+    const q=document.createElement('div');q.className='quote';
+    const walletUsed=r.quote.wallet!==azero;
+    q.innerHTML='<h3>Təklif: '+esc(r.quote.title||r.quote.pack_id)+'</h3>'
+      +'<div class="split'+(walletUsed?'':' nowallet')+'"><div class="mob"><span>Mobil:</span><b>'+esc(r.quote.mobile)+'</b></div>'
+      +'<div class="wal"><span>Pulqabı:</span><b>'+esc(r.quote.wallet)+'</b></div></div>'
+      +'<div class="sum">Mobil: '+esc(r.quote.mobile)+', Pulqabı: '+esc(r.quote.wallet)+' · cəmi '+esc(r.quote.total)+'</div>'
+      +'<div class="note">'+(walletUsed?'Pulqabından tutulma yalnız bu alışa aiddir. ':'Pulqabından heç nə tutulmayacaq. ')+'Pul yalnız təsdiqdən sonra tutulur.</div>';
+    const row=document.createElement('div');row.className='row';
+    const y=document.createElement('button');y.className='yes';y.textContent='Təsdiq edirəm';y.onclick=()=>{q.remove();send('Bəli, təsdiq edirəm')};
+    const n=document.createElement('button');n.className='no';n.textContent='İmtina';n.onclick=()=>{q.remove();send('Xeyr, ləğv et')};
+    row.append(y,n);q.appendChild(row);$('log').appendChild(q);$('log').scrollTop=1e9;
+  }
+}
+function panel(r){
+  if(r.mobile)$('mobile').textContent=r.mobile;if(r.wallet)$('wallet').textContent=r.wallet;
+  const a=r.account||{};
+  if(a.tariff)$('tariff').textContent=a.tariff;
+  if(a.line_status){const e=$('line');e.textContent=a.line_status==='active'?'açıq':'birtərəfli bağlı';e.className='pill '+(a.line_status==='active'?'on':'off')}
+  if(a.roaming_active!==undefined){const e=$('roam');e.textContent=a.roaming_active?'aktiv':'bağlı';e.className='pill '+(a.roaming_active?'on':'off')}
+  if(r.purchases!=null)$('buys').textContent=r.purchases;
+  $('packs').textContent=(a.packs&&a.packs.length)?'Əlavə paketlər: '+a.packs.map(p=>p.pack_id+' ('+p.used_pct+'%)').join(', '):'Əlavə paket yoxdur';
+}
+async function send(text){
+  if(busy||!text.trim())return;busy=true;
+  $('sugg').style.display='none';
+  add('me',text);$('msg').value='';
+  const wait=add('bot','…');
+  try{
+    const res=await fetch('/ui/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,session_id:sid,fixture:$('fixture').value})});
+    const r=await res.json();wait.remove();
+    if(!res.ok){add('bot',r.error||'Xəta baş verdi.');}
+    else{sid=r.session_id;addBot(r);panel(r)}
+  }catch(e){wait.remove();add('bot','Bağlantı xətası. Yenidən cəhd edin.')}
+  busy=false;$('msg').focus();
+}
+$('f').onsubmit=e=>{e.preventDefault();send($('msg').value)};
+$('reset').onclick=()=>{sid=null;$('log').innerHTML='';$('sugg').style.display='';['mobile','wallet','tariff','line','roam'].forEach(i=>$(i).textContent='—');$('buys').textContent='0';$('packs').textContent='';add('bot','Salam! Mən Azercell köməkçisiyəm. Tarif, internet paketi, balans və rominq barədə soruşa bilərsiniz.')};
+$('reset').click();
+</script>
+</body>
+</html>

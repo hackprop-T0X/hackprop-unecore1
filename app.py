@@ -1,0 +1,146 @@
+"""Tətbiq: POST /chat (yoxlama üçün) və veb çat interfeysi (GET /).
+
+Brauzer account_token-i görmür. Veb interfeysin serveri hesab xidmətindən /practice/turn ilə
+dörd sahəli sorğu alır və köməkçiyə özü ötürür.
+"""
+import argparse
+import json
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from assistant import ADDONS, Bot, azn, pack_text
+from hp_client import BASE, request
+
+HERE = Path(__file__).resolve().parent
+FIXTURES = ["standard", "split", "exact", "wallet", "low", "blocked", "weekly", "offline",
+            "used94", "used95", "reject_once", "lost_once"]
+
+
+def make_handler(bot, base):
+    titles = {}
+    for f in (HERE / "kb" / "jsonl").glob("*.jsonl"):
+        for line in f.read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            titles[r["source_id"]] = {"title": r["title"], "text": r["text"]}
+    page = (HERE / "web" / "index.html").read_bytes()
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def send_json(self, obj, code=200):
+            body = json.dumps(obj, ensure_ascii=False, allow_nan=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except (ConnectionError, TimeoutError):
+                pass
+
+        def read_json(self):
+            try:
+                size = int(self.headers.get("Content-Length", -1))
+                if not 0 < size <= 65536:
+                    return None
+                obj = json.loads(self.rfile.read(size).decode("utf-8"))
+                return obj if isinstance(obj, dict) else None
+            except (ValueError, TypeError, RecursionError):
+                return None
+
+        def do_GET(self):
+            if self.path in ("/", "/index.html"):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(page)))
+                self.end_headers()
+                self.wfile.write(page)
+            elif self.path == "/healthz":
+                self.send_json({"ok": True})
+            else:
+                self.send_error(404)
+
+        def do_POST(self):
+            msg = self.read_json()
+            if msg is None:
+                return self.send_error(400)
+            if self.path == "/chat":
+                keys = ["session_id", "request_id", "message", "account_token"]
+                if not all(isinstance(msg.get(k), str) and msg[k].strip() for k in keys):
+                    return self.send_error(400)
+                try:
+                    return self.send_json(bot.answer(msg))
+                except Exception:
+                    return self.send_error(500)
+            if self.path == "/ui/turn":
+                return self.ui_turn(msg)
+            if self.path == "/ui/fixtures":
+                return self.send_json({"fixtures": FIXTURES})
+            self.send_error(404)
+
+        def ui_turn(self, msg):
+            text = msg.get("message")
+            if not isinstance(text, str) or not text.strip() or len(text) > 2000:
+                return self.send_error(400)
+            payload = {"message": text}
+            sid = msg.get("session_id")
+            if isinstance(sid, str) and sid:
+                payload["session_id"] = sid
+            else:
+                fx = msg.get("fixture", "standard")
+                payload["fixture"] = fx if fx in FIXTURES else "standard"
+            code, turn = request(base + "/practice/turn", payload)
+            if code != 200 or "account_token" not in turn:
+                return self.send_json({"error": "Hesab xidməti ilə əlaqə qurulmadı (məşq rejimi lazımdır)."}, 502)
+            result = bot.answer(turn)
+            sid = turn["session_id"]
+            code, rep = request(base + "/practice/report", {"session_id": sid})
+            acct = rep.get("state", {}) if code == 200 else {}
+            quote = (bot.sessions.get(sid) or {}).get("quote")
+            out = {
+                "session_id": sid,
+                "reply": result["reply"],
+                "sources": [{"id": i, **titles.get(i, {"title": "", "text": ""})} for i in result["source_ids"]],
+                "account": {k: acct.get(k) for k in ("tariff", "line_status", "roaming_active", "packs")},
+                "mobile": azn(acct["mobile_q"]) if "mobile_q" in acct else None,
+                "wallet": azn(acct["wallet_q"]) if "wallet_q" in acct else None,
+                "purchases": rep.get("purchases") if code == 200 else None,
+                "quote": None,
+            }
+            if quote:
+                g, d, _ = ADDONS[quote["pack_id"]]
+                out["quote"] = {"pack_id": quote["pack_id"], "title": pack_text(quote["pack_id"]),
+                                "mobile": azn(quote["mobile_q"]),
+                                "wallet": azn(quote["wallet_q"]),
+                                "total": azn(quote["mobile_q"] + quote["wallet_q"])}
+            self.send_json(out)
+
+    return H
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--port", type=int, default=int(os.getenv("PORT", "8080")))
+    p.add_argument("--host", default=os.getenv("HOST", "127.0.0.1"))
+    p.add_argument("--service", default=BASE)
+    args = p.parse_args()
+    base = args.service.rstrip("/")
+
+    class HTTP(ThreadingHTTPServer):
+        request_queue_size = 64
+        daemon_threads = True
+
+    with HTTP((args.host, args.port), make_handler(Bot(base), base)) as srv:
+        print(f"Çat səhifəsi: http://{args.host}:{args.port}/   API: POST /chat   Hesab xidməti: {base}", flush=True)
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()

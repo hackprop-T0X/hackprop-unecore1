@@ -1,0 +1,1 @@
+# Yalnız standart kitabxana. Python 3.10+ (3.12 ilə yoxlanıb).

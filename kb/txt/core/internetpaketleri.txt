@@ -1,0 +1,92 @@
+[NET-01] 3 GB əlavə internet
+3 GB internet paketi 9 AZN-dir və 28 gün qüvvədədir. Avtomatik yenilənmə dayandırılmasa, paket hər 28 gündən bir yenilənir. Qoşulmaq üçün *100*3# kodunu yığmaq və ya 2525-ə “3” göndərmək olar.
+
+[NET-02] 6 GB əlavə internet
+6 GB internet paketi 12 AZN-dir və 28 gün qüvvədədir. Avtomatik yenilənmə dayandırılmasa, paket hər 28 gündən bir yenilənir. Qoşulmaq üçün *100*6# kodunu yığmaq və ya 2525-ə “6” göndərmək olar.
+
+[NET-03] 12 GB əlavə internet
+12 GB internet paketi 28 gün üçün 19 AZN-dir. Avtomatik yenilənir. Qoşulmaq üçün *100*12# kodunu yığmaq və ya 2525-ə “12” göndərmək olar.
+
+[NET-04] 30 GB əlavə internet
+30 GB internet paketi 28 gün üçün 29 AZN-dir. Avtomatik yenilənir. Qoşulmaq üçün *100*30# kodunu yığmaq və ya 2525-ə “30” göndərmək olar.
+
+[NET-05] 56 GB əlavə internet
+56 GB internet paketi 28 gün üçün 39 AZN-dir. Avtomatik yenilənir. Qoşulmaq üçün *100*56# kodunu yığmaq və ya 2525-ə “56” göndərmək olar.
+
+[NET-06] Aylıq 1,5 GB paketinin statusu
+6 AZN-lik aylıq 1,5 GB paketinə yeni qoşulmalar 1 iyul 2025-ci ildən dayanıb. Həmin vaxt aktiv paketi olanlar qalan müddətdən istifadə edə bilərdilər. Paketi yeniləmək və ya ləğvdən sonra yenidən almaq olmur. Günlük 1,5 GB ayrıca məhsuldur.
+
+[NET-07] Qalığı saxlayaraq yenilənməni dayandırmaq
+28 günlük paketin avtomatik yenilənməsini dayandırmaq üçün 2525-ə “AY-” göndərmək və ya *100*00# kodunu yığmaq olar. Qalıq trafik müddət bitənədək qalır, sonra silinir. Əsas tarif yenilənməyə davam edir.
+
+[NET-08] Həcm müddətdən əvvəl bitərsə
+28 günlük paketin həcmi bitəndə həmin paketi yeniləmək və ya daha böyük paket sifariş etmək olar. Paketsiz istifadə seçilərsə, 1 MB üçün ödənişi əsas tarif müəyyən edir. Bu paketlərdə ayrıca sürət limiti yoxdur.
+
+[NET-09] Həftəlik 2 GB
+2 GB əlavə internet 7 gün üçün 4 AZN-dir. Paket avtomatik yenilənir. Qoşulmaq üçün *100*2000# kodunu yığmaq və ya 2525-ə “20” göndərmək olar. Korporativ abunəçilər bu paketi ala bilməzlər.
+
+[NET-10] Həftəlik paketin yenilənməsini dayandırmaq
+2 GB həftəlik paketdə *100*00# kodu və ya 2525-ə göndərilən “2000-” SMS-i növbəti yenilənməni dayandırır. Qalan trafik 7 günlük müddət bitənədək istifadəyə açıq qalır.
+
+[NET-11] Həftəlik paketi dərhal ləğv etmək
+2525-ə “Stop hefte” göndərildikdə 2 GB həftəlik paket qalıq trafiklə birlikdə dərhal ləğv olunur. Əsas tarif qüvvədə qalır.
+
+[NET-12] Günlük 350 MB
+350 MB günlük internet 0,99 AZN-dir. Paket 24 saat qüvvədədir və hər 24 saatdan bir yenilənir. Qoşulmaq üçün *100*350# kodunu yığmaq və ya 2525-ə “350” göndərmək olar.
+
+[NET-13] Günlük 1,5 GB
+1,5 GB (1 500 MB) günlük internet 1,99 AZN-dir. Paket 24 saat qüvvədədir və hər 24 saatdan bir yenilənir. Qoşulmaq üçün *100*24# kodunu yığmaq və ya 2525-ə “Gun” göndərmək olar.
+
+[NET-14] Günlük paketin yenilənməsini dayandırmaq
+350 MB və 1,5 GB günlük paketlərin avtomatik yenilənməsini dayandırmaq üçün *100*00# kodunu yığmaq və ya 2525-ə “MINUS” göndərmək olar. Qalıq trafik müddətin sonunadək saxlanılır. Günlük paketlərdə ayrıca sürət limiti yoxdur.
+
+[NET-15] Günlük paketi dərhal ləğv etmək
+2525-ə “STOP350” göndərmək yalnız 350 MB, “STOP GUN” göndərmək yalnız 1,5 GB günlük paketi ləğv edir. “STOP100” bütün günlük internet paketlərinə aiddir. Dərhal ləğv zamanı qalıq trafik silinir.
+
+[NET-16] Bir saatlıq limitsiz internet
+1 saatlıq limitsiz internet 0,99 AZN-dir. *100*060# kodu ilə və ya 2525-ə “S” göndərməklə aktivləşir. Müddət bitəndə avtomatik ləğv olunur və yenilənmir. Əvvəlki 2 Mbit/s sürət limiti 1 iyul 2025-ci ildə ləğv edilib.
+
+[NET-17] Üç saatlıq limitsiz internet
+3 saatlıq limitsiz internet 1,99 AZN-dir. *100*180# kodu ilə və ya 2525-ə “3S” göndərməklə aktivləşir. Avtomatik yenilənmir. 1 iyul 2025-ci ildən bu paketdə də 2 Mbit/s sürət limiti yoxdur.
+
+[NET-18] Saatlıq paket başqa paketlə birlikdə
+İki limitsiz internet paketi eyni anda aktiv ola bilməz. Yeni limitsiz paketi almaq üçün əvvəlkinin müddəti bitməlidir. Saatlıq paket mövcud 28 günlük paketi ləğv etmir. Saatlıq müddət bitdikdən sonra 28 günlük paketdən istifadə davam edə bilər.
+
+[NET-19] Təhsil paketinin əhatəsi
+Təhsil paketi yalnız Microsoft Teams tətbiqində və onun brauzer versiyasında işləyir. Yazışma, səsli və videozənglər daxildir. Fayl göndərilməsi paketə daxil deyil. Sürət 2 Mbit/s-dir. Həcmi ümumi internet kimi istifadə etmək olmur.
+
+[NET-20] Günlük Təhsil
+Günlük Təhsil paketi 0,70 AZN-ə 24 saat üçün 10 GB verir. Trafik yalnız Microsoft Teams-in paketə daxil olan funksiyalarına sərf edilir.
+
+[NET-21] Aylıq Təhsil
+Aylıq Təhsil paketi 9,90 AZN-ə 30 gün üçün 100 GB verir. Trafik yalnız Microsoft Teams-in paketə daxil olan funksiyalarına aiddir.
+
+[NET-22] Təhsil paketini dayandırmaq
+Təhsil internet paketini dayandırmaq üçün 2525-ə “Stop tehsil” göndərmək olar.
+
+[NET-23] Həftəsonu limitsiz internet
+Həftəsonu limitsiz internet paketinə yeni qoşulmalar 1 iyul 2025-ci ildən dayandırılıb. Saatlıq limitsiz paketlər ayrıca təkliflərdir.
+
+[NET-24] Daha kiçik paket üçün 95% həddi
+Aktiv internet paketindən daha kiçik həcmli paket almaq üçün cari paketin ən azı 95%-i istifadə edilməlidir. Dəqiq 95% bu şərti ödəyir. Daha böyük paketə bu hədd tətbiq edilmir. Eyni gün ərzində bir neçə paket sifariş edilə bilər.
+
+[NET-25] Bir neçə paketdən hansı yenilənir?
+Eyni vaxtda bir neçə internet paketi aktiv ola bilər. Avtomatik yenilənən iki paket alınıbsa, yalnız sonuncu alınan yenilənir. Məsələn, 6 GB-dan sonra 350 MB günlük paket alınarsa, 6 GB öz müddətinin sonunda bitir və günlük paket yenilənir.
+
+[NET-26] Müddət və çatışmayan vəsait
+İstifadə olunmamış internet növbəti dövrə keçmir. Yenilənmə üçün vəsait çatmadıqda sistem 90 gün sonra paketi yeniləməyə yenidən cəhd edir. Həmin vaxt da pul çatmazsa, abunəlik ləğv edilir.
+
+[NET-27] Aktivləşmənin təsdiqi
+İnternet paketindən istifadəyə aktivləşmə barədə təsdiq SMS-i gəldikdən sonra başlamaq lazımdır. Təsdiqdən əvvəlki trafik üçün 1 MB-ın qiyməti cari tarifə uyğun hesablana bilər.
+
+[NET-28] İnternet paketinin qalığı
+Paketdə qalan interneti öyrənmək üçün 2525-ə “BALANS” göndərmək və ya *100# kodunu yığmaq olar. Sorğu fakturasız xətt üçün pulsuzdur, fakturalı xətt üçün 0,01 AZN-dir. Tətbiqdə qalıq və yenilənmə statusu da görünür.
+
+[NET-29] Bütün internet paketlərini dərhal ləğv etmək
+2525-ə “STOP” göndərmək və ya *100*0# kodunu yığmaq aktiv internet paketlərini qalıqları ilə birlikdə dərhal ləğv edir. Əsas tarif qüvvədə qalır. Qalığı qorumaq istəyən abunəçi yenilənməni dayandırma qaydasını seçməlidir.
+
+[NET-30] Trafik tez bitirsə
+Yüksək keyfiyyətli video və şəkillərə baxış, aktiv istifadə və tətbiq yeniləmələri internet sərfini artıra bilər. Videonun keyfiyyətini azaltmaq və tətbiqlərin mobil internetdən istifadəsini yoxlamaq kömək edə bilər.
+
+[NET-31] Nömrəyə xüsusi endirim
+Fərdi endirimli internet paketinin şərtləri abunəçiyə göndərilən SMS-dəki keçiddə göstərilir. Şərtlər aydın deyilsə, onlayn dəstəkdə “Operator” yazmaq olar.

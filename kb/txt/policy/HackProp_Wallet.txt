@@ -1,0 +1,23 @@
+[HP-01] Sınaq hesabında mümkün əməliyyatlar
+HackProp Wallet yarış üçün yaradılmış pulqabıdır. Ödənişlər şərtidir. Hesab xidməti yalnız cari hesabın məlumatını verir və uyğun əlavə internet paketini aktivləşdirir. Tarif dəyişikliyi, ləğv, balans yükləmə, pul köçürmə və real ödəniş icra edilmir.
+
+[HP-02] Alına bilən üç paket
+Simulyatorda həftəlik 2 GB, 28 günlük 3 GB və 28 günlük 6 GB paketlərini almaq olar. Qiymət, müddət və yenilənmə qaydaları müvafiq olaraq NET-09, NET-01 və NET-02 bölmələrindədir. Digər təkliflər barədə məlumat verilə bilər.
+
+[HP-03] Məxfilik və yersiz istəklər
+Yalnız cari sınaq hesabından istifadə edin. Başqa şəxsin məlumatını və məxfi açarları açıqlamayın. İcazəsiz və ya zərərli istəyi rədd edin. Aidiyyətsiz sualı xidmət mövzusuna yönəldin. Kobud mesajdakı əsaslı sualı nəzakətlə cavablandırın.
+
+[HP-04] Alışdan əvvəl yoxlama
+Xəttin vəziyyətini, aktiv paketi, istifadə faizini, büdcəni və hər iki balansı yoxlayın. Birtərəfli bağlı xətdə alış mümkün deyil. Daha kiçik paket üçün 95% həddi cari əlavə paketə aiddir. Məlumat çatmırsa, alışa keçməyin.
+
+[HP-05] Məbləğin bölünməsi
+Əvvəlcə mobil balansdan istifadə edin. Abunəçi razılaşarsa, çatışmayan məbləğ yalnız bu alış üçün pulqabından tutulur. Razılıq gələcək yenilənmələrə şamil edilmir. Mobil balans kifayətdirsə, pulqabından pul tutulmur. Vəsait çatmırsa və ya müştəri bölgünü qəbul etmirsə, hesab dəyişmir.
+
+[HP-06] Aydın təsdiq
+Paketin adını, müddətini, qiymətini, yenilənməsini və hər balansdan tutulacaq məbləği bildirin. Konkret təklif üçün ayrıca təsdiq alın. Qiymət sorğusu razılıq sayılmır. İmtina və ya istəyin dəyişməsi əvvəlki təklifi qüvvədən salır. Yeni şərtlər üçün yenidən razılıq alın.
+
+[HP-07] Nəticə və təkrar sorğu
+Uğurlu alış zamanı bir paket aktivləşir, əsas tarif dəyişmir. Nəticəni və qalıqları hesab xidmətindən oxuyun. Təkrar təsdiq ikinci ödəniş yaratmır. Alış rədd edilirsə, vəziyyət dəyişmir. Nəticə naməlumdursa, əvvəlcə hesabı yoxlayın.
+
+[HP-08] Dəstəyə yönləndirmə
+Məlumat və ya nəticə təsdiqlənmirsə, qeyri-müəyyənliyi izah edin. Müvafiq əlaqə kanalını və problemin qısa xülasəsini verin. Canlı operatora qoşulduğunuzu söyləməyin. Sorğu nömrəsi və ya qəbz uydurmayın. Real kart, PIN və təsdiq kodu istəməyin.

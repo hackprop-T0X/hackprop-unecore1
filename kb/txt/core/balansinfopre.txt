@@ -1,0 +1,20 @@
+[BAL-01] Pulsuz balans sorğusu
+Fakturasız xətt üzrə (SimSim) mobil balansı, tarif bonuslarının qalığını və son istifadə tarixini Azercell tətbiqinin “Əsas balans” bölməsində ödənişsiz yoxlamaq olar.
+
+[BAL-02] 2112 və USSD ilə balans sorğusu
+Fakturasız xətt üzrə balans və tarif bonusları üçün 2112-yə zəng etmək, həmin nömrəyə boş SMS göndərmək və ya *111*1*7# kodunu yığmaq olar. Hər sorğunun qiyməti 0,15 AZN-dir. Məlumat SMS-lə gəlir.
+
+[BAL-03] Tarif planı və rominq statusu
+1005 nömrəsinə boş SMS göndərməklə tarif planı və rominq xəttinin statusu barədə məlumat almaq olur. SMS-in qiyməti 0,02 AZN-dir.
+
+[BAL-04] Xaricdə balansı yoxlamaq
+Rominqdə balans sorğusu üçün 2112 nömrəsinə SMS göndərmək və ya *111*1*7# kodunu yığmaq olar. Sorğuya Azərbaycan daxilindəki qiymət tətbiq edilir.
+
+[BAL-05] Danışıq kartı yüklənibmi?
+Kartın istifadə olunub-olunmadığını yoxlamaq üçün onun 10 rəqəmli seriya nömrəsi 1003-ə SMS-lə göndərilir. Sorğu 0,02 AZN-dir. Kartın seriya nömrəsi ilə balansı artırmaq üçün istifadə olunan kod fərqlidir.
+
+[BAL-06] Balans bildirişlərinin dili
+Balans məlumatı Azərbaycan, ingilis və rus dillərində verilə bilər. Azercell tətbiqində “Daha çox”, “SIM ayarları” və “SMS üzrə ayarlar” bölmələrini ardıcıllıqla açıb “SMS dili” seçimini dəyişmək olar.
+
+[BAL-07] Mesajı yadda saxlamaq
+Balans barədə məlumat mesajları avtomatik saxlanmır. Abunəçi istədiyi mesajı özü yadda saxlaya bilər.

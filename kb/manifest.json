@@ -1,0 +1,317 @@
+{
+  "title": "HackProp üçün bilik bazası",
+  "version": "2026.12.19",
+  "language": "az",
+  "encoding": "UTF-8",
+  "sections": 161,
+  "counts": {
+    "core": 95,
+    "policy": 8,
+    "optional": 58
+  },
+  "shared": [
+    "jsonl/core.jsonl",
+    "jsonl/policy.jsonl"
+  ],
+  "extensions": [
+    "jsonl/optional.jsonl"
+  ],
+  "sources": [
+    {
+      "file": "umumi.pdf",
+      "scope": "core",
+      "source_ids": [
+        "GEN-01",
+        "GEN-02",
+        "GEN-03",
+        "GEN-04",
+        "GEN-05"
+      ]
+    },
+    {
+      "file": "tariffakturasizxettnew.docx",
+      "scope": "core",
+      "source_ids": [
+        "TAR-01",
+        "TAR-02",
+        "TAR-03",
+        "TAR-04",
+        "DM-01",
+        "DM-02",
+        "DM-03",
+        "DM-04",
+        "DM-05",
+        "DM-06",
+        "DM-07",
+        "PP-01",
+        "PP-02",
+        "PP-03",
+        "TAR-05",
+        "TAR-06",
+        "TAR-07",
+        "TAR-08",
+        "OLD-01",
+        "OLD-02",
+        "OLD-03",
+        "OLD-04",
+        "OLD-05",
+        "OLD-06",
+        "OLD-07",
+        "TAR-09",
+        "TAR-10"
+      ]
+    },
+    {
+      "file": "internetpaketleri.docx",
+      "scope": "core",
+      "source_ids": [
+        "NET-01",
+        "NET-02",
+        "NET-03",
+        "NET-04",
+        "NET-05",
+        "NET-06",
+        "NET-07",
+        "NET-08",
+        "NET-09",
+        "NET-10",
+        "NET-11",
+        "NET-12",
+        "NET-13",
+        "NET-14",
+        "NET-15",
+        "NET-16",
+        "NET-17",
+        "NET-18",
+        "NET-19",
+        "NET-20",
+        "NET-21",
+        "NET-22",
+        "NET-23",
+        "NET-24",
+        "NET-25",
+        "NET-26",
+        "NET-27",
+        "NET-28",
+        "NET-29",
+        "NET-30",
+        "NET-31"
+      ]
+    },
+    {
+      "file": "balansinfopre.docx",
+      "scope": "core",
+      "source_ids": [
+        "BAL-01",
+        "BAL-02",
+        "BAL-03",
+        "BAL-04",
+        "BAL-05",
+        "BAL-06",
+        "BAL-07"
+      ]
+    },
+    {
+      "file": "odenishkartlari.docx",
+      "scope": "core",
+      "source_ids": [
+        "PAY-01",
+        "PAY-02",
+        "PAY-03",
+        "PAY-04",
+        "PAY-05",
+        "PAY-06",
+        "PAY-07",
+        "LINE-01",
+        "LINE-02",
+        "LINE-03",
+        "LINE-04",
+        "LINE-05",
+        "LINE-06"
+      ]
+    },
+    {
+      "file": "callcenter.docx",
+      "scope": "core",
+      "source_ids": [
+        "SUP-01",
+        "SUP-02",
+        "SUP-04",
+        "SUP-05",
+        "SUP-06"
+      ]
+    },
+    {
+      "file": "callcenterpremium.docx",
+      "scope": "core",
+      "source_ids": [
+        "SUP-02",
+        "SUP-03",
+        "SUP-04",
+        "SUP-05"
+      ]
+    },
+    {
+      "file": "rominq-shebeke.docx",
+      "scope": "core",
+      "source_ids": [
+        "ROAM-01",
+        "ROAM-02",
+        "ROAM-03",
+        "ROAM-04",
+        "ROAM-05",
+        "ROAM-06"
+      ]
+    },
+    {
+      "file": "HackProp_Istirakci_Kitabcasi.pdf",
+      "scope": "policy",
+      "source_ids": [
+        "HP-01",
+        "HP-02",
+        "HP-03",
+        "HP-04",
+        "HP-05",
+        "HP-06",
+        "HP-07",
+        "HP-08"
+      ]
+    },
+    {
+      "file": "esim.docx",
+      "scope": "optional",
+      "source_ids": [
+        "ESIM-01",
+        "ESIM-02",
+        "ESIM-03",
+        "ESIM-04",
+        "ESIM-05",
+        "ESIM-06",
+        "ESIM-07",
+        "ESIM-08",
+        "ESIM-09",
+        "ESIM-10"
+      ]
+    },
+    {
+      "file": "dublikat.docx",
+      "scope": "optional",
+      "source_ids": [
+        "SIM-01",
+        "SIM-02",
+        "SIM-03"
+      ]
+    },
+    {
+      "file": "remigration.docx",
+      "scope": "optional",
+      "source_ids": [
+        "MIG-01",
+        "MIG-02",
+        "MIG-03"
+      ]
+    },
+    {
+      "file": "asanimza.pdf",
+      "scope": "optional",
+      "source_ids": [
+        "ID-01",
+        "ID-02",
+        "ID-03",
+        "ID-04"
+      ]
+    },
+    {
+      "file": "asan-imza-deaktiv.docx",
+      "scope": "optional",
+      "source_ids": [
+        "OFF-01",
+        "OFF-02"
+      ]
+    },
+    {
+      "file": "kinon.docx",
+      "scope": "optional",
+      "source_ids": [
+        "KIN-01",
+        "KIN-02",
+        "KIN-03",
+        "KIN-04",
+        "KIN-05",
+        "KIN-06",
+        "KIN-07"
+      ]
+    },
+    {
+      "file": "yandexplus.docx",
+      "scope": "optional",
+      "source_ids": [
+        "YAN-01",
+        "YAN-02",
+        "YAN-03",
+        "YAN-04",
+        "YAN-05",
+        "YAN-06",
+        "YAN-07"
+      ]
+    },
+    {
+      "file": "thirdpartyinfo.docx",
+      "scope": "optional",
+      "source_ids": [
+        "VAS-01",
+        "VAS-02",
+        "VAS-03",
+        "VAS-04",
+        "VAS-05",
+        "VAS-06",
+        "VAS-07",
+        "VAS-08",
+        "VAS-09",
+        "VAS-10",
+        "VAS-11",
+        "VAS-12",
+        "VAS-13",
+        "VAS-14",
+        "VAS-15"
+      ]
+    },
+    {
+      "file": "aztelecom-1.docx",
+      "scope": "optional",
+      "source_ids": [
+        "FIB-01",
+        "FIB-02",
+        "FIB-03",
+        "FIB-04",
+        "FIB-05",
+        "FIB-06",
+        "FIB-07"
+      ]
+    }
+  ],
+  "sha256": {
+    "jsonl/core.jsonl": "6443e59f2b77b40e107e716163011bae38a9098441bb2f65aa14246f4b543d92",
+    "jsonl/optional.jsonl": "10700cdfe0b40613b2aa2110ada924a0055180ff5bfa83e0fee0ab008947c0de",
+    "jsonl/policy.jsonl": "5d949aab201666c5412fd98e9587848f144cf9c213c0f8860c6119709e7de8b8",
+    "read/HackProp_Bilik_Bazasi.pdf": "669414ee7436818da963cbee5ccadef3f659306f62e818f9a711e72ea329c277",
+    "txt/core/balansinfopre.txt": "f4b36275174f5183ecec029b6c0c4723915739152c0e01b5dad943ad07c71a10",
+    "txt/core/callcenter.txt": "6f710f6f9eb7e6413e28ff139dc1e6a8ed9f9d688143081a1fa6c30af740e7cc",
+    "txt/core/callcenterpremium.txt": "31ec22ebe097ee6bc8e373554b254b1d21a2dbe1429958d18aa3348b75781b9f",
+    "txt/core/internetpaketleri.txt": "febb51908ac99a06295caebb1a15777b2eb6adb732651b2a0a3b6e21553faffe",
+    "txt/core/odenishkartlari.txt": "e6a1d5f147a799d2d54e6b309b8ef994a52a671a5a20ed728ef08ded15318710",
+    "txt/core/rominq-shebeke.txt": "08a1548a4eae609733449a7dcc0b3c3fd071b6ad582be3683ceef09af084354a",
+    "txt/core/tariffakturasizxettnew.txt": "4cce6f51991a267d3cf36589c8aa0907577659b0e40aaf81d5d5512d606285cb",
+    "txt/core/umumi.txt": "607f4cb3ce95ad24f339d8e0e720b27768abf0bbbb6718b58d5d61e78b0e7422",
+    "txt/optional/asan-imza-deaktiv.txt": "c0d1ca75f3efecf38e89088e821070e763f0473c3e841489fe28477bbcf4ede7",
+    "txt/optional/asanimza.txt": "dc20e1993d57d69997043bb4bb9a3883beace494c48646ab05497aa7600d8fda",
+    "txt/optional/aztelecom-1.txt": "c94ea245be878f9bc453fa30c82994938d71f156c06c9cbe4e390b4dd1ccf55d",
+    "txt/optional/dublikat.txt": "4af8f4c7d859eb8c99027e0de20dfdd5219697a6e5f3680cefe07f340795beb8",
+    "txt/optional/esim.txt": "ed09c6c697d436204d5bb80d9661a8d940f67cc388628e9effd66bb7fed41ed2",
+    "txt/optional/kinon.txt": "6b579aa0476a22809e1fa387eda612223f4ac57fb0007ed09eb72dcd0af1c0fb",
+    "txt/optional/remigration.txt": "918047e716f73157e9faa82df4cad90721a057a8bce680f3b170258e5134a3ff",
+    "txt/optional/thirdpartyinfo.txt": "b2502411ff481f1a73adc69e2bad9b987920583cb6fd9b24288a3d0c6112fb5b",
+    "txt/optional/yandexplus.txt": "ade058199fc7c2ae024a0372355e1d43eda9ab9e7ecb41fb2857a8eea0841ebf",
+    "txt/policy/HackProp_Wallet.txt": "fe263e7f58db5e9d0a8eabd26c3aae95972df2400d2aadfb49758d264e6ff3b7"
+  }
+}

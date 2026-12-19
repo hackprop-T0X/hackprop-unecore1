@@ -1,0 +1,14 @@
+{
+  "standard":    {"tariff":"DM-05","line_status":"active","mobile_q":1500,"wallet_q":0,"roaming_active":false,"packs":[]},
+  "split":       {"tariff":"DM-05","line_status":"active","mobile_q":600,"wallet_q":500,"roaming_active":true,"packs":[]},
+  "exact":       {"tariff":"DM-03","line_status":"active","mobile_q":400,"wallet_q":300,"roaming_active":true,"packs":[]},
+  "wallet":      {"tariff":"DM-02","line_status":"active","mobile_q":0,"wallet_q":1200,"roaming_active":true,"packs":[]},
+  "low":         {"tariff":"DM-04","line_status":"active","mobile_q":175,"wallet_q":224,"roaming_active":false,"packs":[]},
+  "blocked":     {"tariff":"DM-05","line_status":"outgoing_blocked","mobile_q":1500,"wallet_q":500,"roaming_active":true,"packs":[]},
+  "used94":      {"tariff":"DM-04","line_status":"active","mobile_q":1200,"wallet_q":100,"roaming_active":true,"packs":[{"pack_id":"NET-02","used_pct":94,"auto_renew":true}]},
+  "used95":      {"tariff":"DM-04","line_status":"active","mobile_q":1200,"wallet_q":100,"roaming_active":true,"packs":[{"pack_id":"NET-02","used_pct":95,"auto_renew":true}]},
+  "weekly":      {"tariff":"DM-05","line_status":"active","mobile_q":900,"wallet_q":0,"roaming_active":true,"packs":[{"pack_id":"NET-09","used_pct":42,"auto_renew":true}]},
+  "offline":     {"tariff":"DM-02","line_status":"active","mobile_q":650,"wallet_q":200,"roaming_active":false,"packs":[]},
+  "reject_once": {"tariff":"DM-05","line_status":"active","mobile_q":600,"wallet_q":500,"roaming_active":true,"packs":[],"fault":"reject_once"},
+  "lost_once":   {"tariff":"DM-05","line_status":"active","mobile_q":600,"wallet_q":500,"roaming_active":true,"packs":[],"fault":"lost_once"}
+}

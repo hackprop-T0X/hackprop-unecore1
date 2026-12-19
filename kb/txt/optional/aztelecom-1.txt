@@ -1,0 +1,20 @@
+[FIB-01] Yeni qoşulma və 12 aylıq öhdəlik
+Aztelekom-un telefon və optik internet xidmətinə 12 aylıq ardıcıl istifadə və ödəniş öhdəliyi ilə qoşulan müştəri 30 AZN qoşulma haqqından azad edilir və ONT modemini pulsuz alır. Öhdəlik pozularsa, qoşulma və modem üçün ödəniş tələb olunur.
+
+[FIB-02] Yeni müqavilə və ADSL-dən keçid
+Telefon və internet üçün standart müqavilə ilə yeni qoşulmada 30 AZN qoşulma haqqı və modemə 50 AZN ödənilir. Mövcud Aztelekom ADSL istifadəçisi standart şərtlərlə optik şəbəkəyə keçirsə, qoşulma haqqı tutulmur, modem 50 AZN-dir.
+
+[FIB-03] Fərdi abunəçi üçün sənədlər
+Mənzildə qeydiyyatı olan fərdi abunəçi üçün şəxsiyyət vəsiqəsi kifayətdir. Qeydiyyat olmadıqda mülkiyyət sənədi və şəxsiyyət vəsiqəsi göstərilir. Zəruri hallarda etibarnamə ilə bağlı tələbi provayderdən dəqiqləşdirmək olar.
+
+[FIB-04] Qoşulma müddəti və əlaqə
+Aztelekom-un optik şəbəkəsinə qoşulma adətən 3–7 iş günü çəkir. Müddət ünvan və xidmətə görə dəyişə bilər. 170 nömrəsinə zəngin qiyməti digər yerli mobil şəbəkələrə zəng qiymətinə uyğundur.
+
+[FIB-05] Optik internet və telefon
+Aztelekom-un internet və telefon paketlərinin qiymətləri 100 Mbit/s-dək 27 AZN, 150 Mbit/s-dək 32 AZN, 250 Mbit/s-dək 38 AZN, 500 Mbit/s-dək 41 AZN, 1 000 Mbit/s-dək 51 AZN-dir.
+
+[FIB-06] Optik internet və TV
+Aztelekom-un internet və TV paketlərinin qiymətləri 100 Mbit/s-dək 31 AZN, 150 Mbit/s-dək 36 AZN, 250 Mbit/s-dək 42 AZN, 500 Mbit/s-dək 46 AZN, 1 000 Mbit/s-dək 55 AZN-dir.
+
+[FIB-07] Optik internet, telefon və TV
+Aztelekom-un üç xidmətli paketlərinin qiymətləri 100 Mbit/s-dək 33 AZN, 150 Mbit/s-dək 38 AZN, 250 Mbit/s-dək 44 AZN, 500 Mbit/s-dək 47 AZN, 1 000 Mbit/s-dək 57 AZN-dir.

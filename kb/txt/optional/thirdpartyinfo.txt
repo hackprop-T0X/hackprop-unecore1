@@ -1,0 +1,44 @@
+[VAS-01] Ödənişin mənbəyini müəyyənləşdirmək
+Üçüncü tərəf şirkətlərinin bu bölmədəki xidmətlərini Azercell tətbiqindən ləğv etmək olmur. Tək xidmətin dayandırılması ilə provayderin bütün xidmətlərinin dayandırılması fərqli əməliyyatlardır.
+
+[VAS-02] BG Mobile
+Dəstək nömrəsi 6068-dir. Hər gün 09:00–18:00 arası işləyir. 4027-yə ödənişsiz “STOP” göndərmək BG Mobile-a aid bütün xidmətləri dayandırır.
+
+[VAS-03] BG Mobile viktorinaları
+“İnanırsan İnanmırsan” gündə 0,35 AZN, “Hesablama” və “Krossvord” hər biri gündə 0,25 AZN-dir. Ayrı-ayrılıqda ləğv üçün müvafiq olaraq 6000-ə “stop oyun”, 3000-ə “stop”, 7117-yə “stop krossvord” göndərilir.
+
+[VAS-04] Balans Oyunu
+BG Mobile-ın “Balans Oyunu” xidməti gündə 0,35 AZN-dir. Yalnız həmin xidməti dayandırmaq üçün 4000-ə “stop mentiq” göndərilir.
+
+[VAS-05] Intellic
+Dəstək nömrəsi 6013-dür. Bazar ertəsindən cüməyədək 09:00–18:00 arası işləyir. 4011-ə pulsuz “STOP” göndərmək bütün Intellic xidmətlərini dayandırır.
+
+[VAS-06] Səs dəyişmə, Tapmaca və Oxuman
+Günlük qiymətlər müvafiq olaraq 0,15 AZN, 0,20 AZN və 0,30 AZN-dir. Tək abunəni dayandırmaq üçün “Səs dəyişmə” üzrə 5775-ə “Stop ses”, “Tapmaca” üzrə 4404-ə “Stop Tapmaca”, “Oxuman” üzrə 2404-ə “stop oxuman” göndərilir.
+
+[VAS-07] Tap Qazan, Foto Priz və ZuniGames
+Tap Qazan və Foto Priz ayrı-ayrılıqda gündə 0,21 AZN, ZuniGames isə 0,15 AZN-dir. Ləğv üçün müvafiq olaraq 9009-a “Stop”, 2300-a “Stopf”, 7557-yə “Stop” göndərilir.
+
+[VAS-08] SMS Balans
+Intellic-in “SMS Balans” oyununda günlük haqq 0,20 AZN, hər cavab isə 0,10 AZN-dir. Ləğv üçün 8008-ə “Stop” göndərilir. Bu oyun mobil balans sorğusundan fərqlidir.
+
+[VAS-09] Beat Media
+6067 nömrəsi hər gün 09:00–21:00 arası xidmət göstərir. 4026-ya pulsuz “STOP” göndərməklə bütün Beat Media xidmətlərini ləğv etmək olar.
+
+[VAS-10] Beat Media üzrə ayrıca ləğv
+az.trainbrain.online və LikemeChat üçün günlük haqq ayrı-ayrılıqda 0,40 AZN-dir. Ləğv üçün “STOP” müvafiq olaraq 4051 və 4050-yə göndərilir. videoaz.online və musicaz.online ayrı-ayrılıqda gündə 0,45 AZN-dir. Ləğv nömrələri müvafiq olaraq 4053 və 4052-dir.
+
+[VAS-11] Alpina Solutions
+6065 nömrəsi bazar ertəsindən şənbəyədək 10:00–19:00 arası işləyir. 4017-yə pulsuz “STOP” bütün Alpina xidmətlərini dayandırır. Təkcə IVR Radio abunəliyinin ləğvi üçün 5555-ə “STOP” göndərilir.
+
+[VAS-12] InfoCELL
+Dəstək nömrəsi 6155-dir. Bütün xidmətləri, o cümlədən 7027 və 7029 üzərindən təqdim olunan abunələri dayandırmaq üçün 7023-ə “STOP” göndərilir. SMS 0,03 AZN-dir. Gündəlik 0,09 AZN olan “Rusça Danış”ı ayrıca dayandırmaq üçün 7048-ə “STOP RUS” göndərilir.
+
+[VAS-13] Mobisky
+MobiClub gündə 0,61 AZN-dir. Abunəni ləğv etmək üçün 9858-ə “STOP” göndərilir. 8181 üzərindən təqdim edilən sevgi, yemək reseptləri, romantika və pəhriz mətnləri hər biri 0,41 AZN olan birdəfəlik xidmətlərdir.
+
+[VAS-14] Lsim
+“Söz oyunu” üçün gündəlik ödəniş 0,27 AZN-dir. Yalnız oyunun ləğvi üçün 9606-ya “STOP” göndərilir. 4016-ya pulsuz “STOP” isə bütün Lsim xidmətlərini dayandırır.
+
+[VAS-15] Smile MMC
+Brandsbox xidmətinin aylıq abunə haqqı 1,18 AZN-dir. Ləğv üçün 2222-yə “STOP” göndərilir. Dəstək nömrəsi 6077-dir.

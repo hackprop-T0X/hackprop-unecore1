@@ -1,0 +1,80 @@
+[TAR-01] Əsas tarif və resurslar
+Azercell nömrəsi üçün əsas tarif zəruridir. Tarifdəki danışıq dəqiqələrini internetə, internet həcmini isə danışıq dəqiqələrinə çevirmək olmur.
+
+[TAR-02] Keçidin qiyməti və qalan bonuslar
+DigiMax və ya Premium+ tarifinə keçid üçün ayrıca xidmət haqqı tutulmur. Yeni tarifin abunə haqqı ödənilir. Əvvəlki tarifin istifadə olunmamış dəqiqə, SMS və internet bonusları silinir.
+
+[TAR-03] Tarif dəyişəndə ayrıca alınmış paket
+DigiMax və ya Premium+ tarifinə keçəndə əvvəlcədən alınmış ayrıca internet paketi aktiv qalır. Bu qayda köhnə tarifin tərkibindəki internet bonusuna aid deyil.
+
+[TAR-04] Fərdi endirim
+Endirim barədə məlumat SMS-lə gəlir. Təklif edilən tarifə adi qaydada qoşulduqda və kampaniya müddətində həmin tarifi yenilədikdə endirimli qiymət tətbiq olunur. Tarifi dəyişdikdə kampaniya dayanır. Fərdi şərtlər üçün SMS-dəki keçidi yoxlayın.
+
+[DM-01] DigiMax Günlük
+Günlük haqq 1 AZN-dir. Tarifə 30 ölkədaxili dəqiqə, 15 ölkədaxili SMS və 300 MB internet daxildir. Qoşulma saatından asılı olmayaraq növbəti yenilənmə gecə saat 00:00-dan sonra baş verir. Qoşulma kodu *750*4*200#, SMS açar sözü D1-dir.
+
+[DM-02] DigiMax Həftəlik
+7 gün üçün 4 AZN ödəyən abunəçi 100 ölkədaxili dəqiqə, 50 ölkədaxili SMS və 1 GB internet alır. Tarif hər 7 gündən bir yenilənir. Qoşulma kodu *750*4*201#, SMS açar sözü D7-dir.
+
+[DM-03] DigiMax 3 GB
+DigiMax 3 GB tarifinin haqqı 14 gün üçün 8 AZN-dir. Hər 14 gündən bir yenilənir. Tarif 3 GB internet, 200 ölkədaxili dəqiqə və 100 ölkədaxili SMS verir. Qoşulma kodu *750*4*203#, SMS açar sözü D3-dür.
+
+[DM-04] DigiMax 5 GB
+28 gün üçün 12 AZN-dir. Tarifə 300 ölkədaxili dəqiqə, 150 ölkədaxili SMS, 5 GB ümumi internet və yalnız WhatsApp yazışmaları üçün 1 GB daxildir. Qoşulma kodu *750*4*205#, SMS açar sözü D5-dir.
+
+[DM-05] DigiMax 10 GB
+28 gün üçün 18 AZN-dir. Tarifə 600 ölkədaxili dəqiqə, 300 ölkədaxili SMS və 10 GB ümumi internet daxildir. WhatsApp üçün 1 GB, Facebook, Messenger və Instagram üçün birlikdə 1 GB ayrılır. Qoşulma kodu *750*4*210#, SMS açar sözü D10-dur.
+
+[DM-06] DigiMax 25 GB
+28 gün üçün 30 AZN-dir. Tarifə 1 500 ölkədaxili dəqiqə, 500 ölkədaxili SMS, 25 GB ümumi internet, WhatsApp üçün 3 GB və Facebook, Messenger, Instagram, TikTok və YouTube üçün birlikdə 3 GB daxildir. Qoşulma kodu *750*4*225#, SMS açar sözü D25-dir.
+
+[DM-07] Tarifə qoşulma kanalları
+DigiMax tarifini Azercell tətbiqinin “Məhsullar” bölməsində “Tariflər” menyusundan seçmək, müvafiq kodu yığmaq və ya açar sözü 7575 nömrəsinə göndərmək olar. SMS-in qiyməti 0,01 AZN-dir.
+
+[PP-01] Premium+ 60 GB
+28 gün üçün 60 AZN-dir. Tarifə 3 000 ölkədaxili dəqiqə, 1 500 SMS, 60 GB ümumi internet, WhatsApp üçün 5 GB, Facebook, Messenger, Instagram, TikTok və YouTube üçün birlikdə 5 GB, rominq üçün 1 GB daxildir. Kod *750*4*160#, açar söz PP60-dır.
+
+[PP-02] Premium+ 100 GB
+28 gün üçün 90 AZN-dir. Tarifə 5 000 ölkədaxili dəqiqə, 2 500 SMS, 100 GB ümumi internet, WhatsApp üçün 10 GB, Facebook, Messenger, Instagram, TikTok və YouTube üçün birlikdə 10 GB, rominq üçün 2 GB daxildir. Kod *750*4*1100#, açar söz PP100-dür.
+
+[PP-03] Qoşulma və loyallıq
+Premium+ tarifini tətbiqdən, müvafiq kodla və ya açar sözü 7575-ə göndərməklə seçmək mümkündür. SMS 0,01 AZN-dir. Premium+ abunəçisi Premium Loyallıq proqramına da qoşulur.
+
+[TAR-05] Balansda pul çatmırsa
+DigiMax və Premium+ tarifləri müddət bitəndə kifayət qədər vəsait varsa avtomatik yenilənir. Pul çatmadıqda yeni bonuslar verilmir. Xətt aktivdirsə, balans abunə haqqına çatanda tarif yenilənir. Yenilənməni gözləyən tarifə görə balansdan vəsait tutula bilər.
+
+[TAR-06] Vaxtından əvvəl yeniləmə
+DigiMax Günlük istisna olmaqla, DigiMax və Premium+ tariflərini qoşulma üsulları ilə gündə ən çox bir dəfə vaxtından əvvəl yeniləmək olar. Yenilənəndə cari tarif bonusları sıfırlanır. İstifadəsiz qalıq növbəti dövrə keçmir.
+
+[TAR-07] DigiMax Günlük istisnası
+DigiMax Günlük tarifini əl ilə yeniləmək olmur. Bu tarif yenilənməni gözləyirsə, başqa tarifə keçməzdən əvvəl onun haqqı ödənilməlidir.
+
+[TAR-08] Ölkədaxili dəqiqələrin əhatəsi
+DigiMax və Premium+ üzrə ölkədaxili dəqiqələr 012 ilə başlayan şəhər nömrələrinə zəngləri əhatə edir. Rominq, beynəlxalq zənglər, ulduzla başlayan nömrələr və qısa nömrələr daxil deyil. Hesablama intervalı 1 dəqiqədir.
+
+[OLD-01] Kim istifadə edə bilər?
+SuperSən, Premium, İstəsən, Gənc Ol, Azercellim, GəncSim, Bölgə və Sadə 8 tariflərinə yeni qoşulmalar dayanıb. Mövcud abunəçi xidməti ləğv edənədək istifadə edə bilər. Başqa tarifə keçdikdən sonra geri qayıtmaq olmur.
+
+[OLD-02] SuperSən
+Yeni qoşulma bağlıdır. Mövcud abunəçilərin 30 günlük variantlarında 2 GB üçün 8 AZN və 100 dəqiqə, 4 GB üçün 12 AZN və 300 dəqiqə, 7 GB üçün 17 AZN və 400 dəqiqə nəzərdə tutulur. Hər birinə WhatsApp və Messenger yazışmaları üçün 1 GB daxildir.
+
+[OLD-03] Böyük həcmli SuperSən
+Yeni abunəçi qəbul edilmir. Mövcud 30 günlük variantlarda 11 GB və 500 dəqiqə 22 AZN, 22 GB və 600 dəqiqə 32 AZN, 32 GB və 700 dəqiqə 42 AZN-dir. Hər birinə WhatsApp və Messenger yazışmaları üçün 1 GB daxildir.
+
+[OLD-04] Premium
+Köhnə Premium tariflərinə yeni qoşulma bağlıdır. 30 günlük 50 GB variantı 59 AZN, 75 GB variantı 79 AZN, 100 GB variantı 99 AZN-dir. Müvafiq rominq həcmləri 1, 2 və 3 GB-dır. Premium+ ayrıca tarif ailəsidir.
+
+[OLD-05] İstəsən və Sadə 8
+Hər iki tarif yeni qoşulmaya bağlıdır. İstəsən əsas paketi 30 günə 9 AZN-dir və 30 ölkədaxili dəqiqə, 4 GB internet, WhatsApp yazışmaları üçün 1 GB verir. Sadə 8 isə 30 günə 8 AZN-dir və 500 şəbəkədaxili dəqiqə, 500 şəbəkədaxili SMS və 1 GB internet verir.
+
+[OLD-06] Gənc Ol
+Yeni qoşulma bağlıdır. Həftəlik variant 7 günə 3,90 AZN, 200 tarifdaxili dəqiqə və 1 GB internet verir. 30 günlük Gənc Ol 8 və Gənc Ol 11 müvafiq olaraq 8 və 11 AZN-dir. Birincidə 500 tarifdaxili dəqiqə və 3 GB, ikincidə 800 tarifdaxili dəqiqə və 6 GB var.
+
+[OLD-07] Azercellim, Bölgə və GəncSim
+Bu tariflərə yeni qoşulma bağlıdır. Hər birinin yenilənmiş qiyməti 30 gün üçün 3,89 AZN-dir. Buraya 40 ölkədaxili dəqiqə və 450 MB internet daxildir. Əvvəlki 2 AZN-lik qiymət artıq qüvvədə deyil.
+
+[TAR-09] Cari tarifi öyrənmək
+Fakturasız xətt abunəçisi cari tarifi tətbiqin “Tariflər” bölməsində görə bilər. Tarif balansı üçün *111*1*7# kodu və ya 2112-yə boş SMS də mövcuddur. Hər sorğu 0,15 AZN-dir.
+
+[TAR-10] Tarif aktivləşmirsə
+İlk növbədə mobil balansın tarif haqqına çatıb-çatmadığını yoxlamaq lazımdır. Vəsait kifayətdirsə, texniki çətinlik ehtimalı var. Onlayn dəstəkdə “Operator” yazaraq əlavə kömək istəmək olar.

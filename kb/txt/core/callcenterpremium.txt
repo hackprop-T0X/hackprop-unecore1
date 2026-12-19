@@ -1,0 +1,2 @@
+[SUP-03] Premium seqmenti üçün istisna
+Azercell-in Premium müştəri seqmentinə daxil olan abunəçilər üçün *1111 nömrəsinə zəng pulsuzdur. Digər Azercell abunəçiləri üçün zəng 0,10 AZN-dir. Bu istisna müştəri seqmentinə aiddir.

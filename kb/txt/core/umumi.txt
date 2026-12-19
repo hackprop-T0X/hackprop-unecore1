@@ -1,0 +1,14 @@
+[GEN-01] İki xidmət eyni nömrədə
+Nömrədə həm əsas tarif, həm də əlavə internet paketi eyni vaxtda aktiv ola bilər. Hər biri öz müddətinə uyğun yenilənir. Əlavə internet paketi almaq üçün əsas tarifi dəyişmək tələb olunmur.
+
+[GEN-02] Yenilənməni dayandırmaq
+İnternet paketinin avtomatik yenilənməsini ayrıca dayandırmaq mümkündür. Əsas tarifin yenilənməsini dayandırmaq üçün başqa tarifə keçmək lazımdır.
+
+[GEN-03] Tarifdaxili dəqiqələr
+Tarifdaxili dəqiqələr yalnız eyni tarifdən istifadə edən abunəçilər arasında zənglərə aiddir. İki nömrənin də Azercell şəbəkəsində olması bu dəqiqələrdən istifadə üçün kifayət etmir.
+
+[GEN-04] Nömrənin prefiksi
+050, 051 və 010 Azercell prefiksləridir. Mobil nömrə daşınması nəticəsində abunəçi həmin nömrəni başqa şəbəkədə işlədə bilər. Təkcə prefiks cari operatoru təsdiqləmir.
+
+[GEN-05] Əvvəlki balansla yeni ödənişin fərqi
+Bağlı xətdə 10 AZN qalıbsa və əlavə 1 AZN yüklənirsə, tarif yenilənmədiyi halda xətt 1 gün aktiv olur. Hesablamanın əsası yeni ödəniş olan 1 AZN-dir. Tarif də yenilənərsə, tarifin müddəti nəzərə alınır.

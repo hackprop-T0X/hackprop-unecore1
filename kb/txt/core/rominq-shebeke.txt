@@ -1,0 +1,17 @@
+[ROAM-01] Səfərdən əvvəl
+Rominq xəttini Azercell tətbiqində aktivləşdirmək və ya deaktiv etmək mümkündür. Səfərdən əvvəl təyinat ölkəsində xidmət göstərən tərəfdaş operatorları, şəbəkə rejimlərini, mobil internet imkanını və tarifləri yoxlamaq lazımdır.
+
+[ROAM-02] Şəbəkəyə qoşulmaq olmursa
+Əvvəlcə nömrədə rominq xidmətinin aktiv olub-olmadığını yoxlayın. Telefon avtomatik qoşulmursa, şəbəkə seçimini əl rejiminə keçirin və Azercell ilə razılaşması olan yerli operatoru seçin.
+
+[ROAM-03] Əl ilə seçim də kömək etmirsə
+Rominq aktivdirsə və uyğun operatoru əl ilə seçdikdən sonra problem qalırsa, SIM kartı başqa telefonda yoxlamaq olar. Problem davam edərsə, onlayn dəstəyə “Operator” yazaraq müraciət edin.
+
+[ROAM-04] Xaricdə SMS daxil olmursa
+Xətt ikitərəfli açıq, rominq xidməti aktiv olmalıdır. Daxil olan mesajlara qadağa qoyulmadığını və telefonun SMS yaddaşında boş yer olduğunu yoxlayın.
+
+[ROAM-05] Fon trafikinə görə əlavə xərc
+Xaricdə mobil internetdən istifadə etmirsinizsə, cihazda “Data Roaming” funksiyasını söndürün. Tətbiqlər və yeniləmələr arxa planda şəbəkəyə qoşularaq əlavə xərc yarada bilər.
+
+[ROAM-06] Ölkə üzrə qiymətlər və operator siyahısı
+Fakturalı və fakturasız xətlər üçün rominq tarifləri fərqlidir. Bu buraxılışda ölkələr üzrə 1 MB, zəng və SMS qiymətləri və tərəfdaşların tam siyahısı yoxdur. Qiyməti təxmin etməyin. Onlayn dəstəyə və ya xətt növünü seçməklə Azercell-in rominq səhifəsinə yönləndirin.

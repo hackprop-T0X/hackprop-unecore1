@@ -1,0 +1,8 @@
+[MIG-01] Fakturalı xətdən fakturasıza keçmək
+Nömrənin borcu olmamalıdır. Keçid haqqı ƏDV daxil 5 AZN-dir. Keçid zamanı mövcud xidmətlər deaktiv edilir və SIM kart dəyişdirilir. Köhnə SIM kartın yaddaşındakı kontaktlar yeni karta köçürülmür.
+
+[MIG-02] Xətt növünü dəyişmək üçün sənədlər
+Fiziki şəxs fakturalı xətdən fakturasız xəttə keçmək üçün şəxsiyyət vəsiqəsi ilə Azercell Eksklüziv ofisinə müraciət edir. Xarici vətəndaş üçün müvəqqəti və ya daimi yaşamaq icazəsi göstərilir.
+
+[MIG-03] Etibarnamə ilə xətt növünü dəyişmək
+Abunəçi ofisə gedə bilmədikdə nümayəndə etibarnamə, nömrə sahibinin şəxsiyyət vəsiqəsinin surəti və öz şəxsiyyət vəsiqəsi ilə fakturasız xəttə keçid üçün müraciət edə bilər.

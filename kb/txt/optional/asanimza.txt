@@ -1,0 +1,11 @@
+[ID-01] İlk qoşulma
+Asan İmza mobil identifikasiya və elektron imza xidmətidir. İlk qoşulma üçün müştəri xidmətləri ofisinə müraciət edilir. Mobil xidmət aktivləşdikdən sonra sertifikat üçün Dövlət Vergi Xidmətinin Asan Sertifikat Xidmətləri Mərkəzinə (ASXM) ayrıca müraciət lazımdır.
+
+[ID-02] Üçillik xidmət və aylıq haqq
+Vətəndaş üçün həm üçillik, həm də aylıq haqq 0 AZN-dir. Hüquqi şəxslər və sahibkarlar üçün müvafiq məbləğlər 18 AZN və 2,50 AZN-dir. Dövlət qulluqçuları və yerli özünüidarəetmə nümayəndələri üçün üçillik haqq 16 AZN, aylıq haqq 0 AZN-dir. Tranzaksiyalar pulsuzdur.
+
+[ID-03] İlk müraciət üçün sənədlər
+Nömrə abunəçinin adına olduqda şəxsiyyət vəsiqəsi təqdim edilir. Nömrə təşkilatın adınadırsa, şəxsiyyət vəsiqəsi ilə yanaşı, təşkilatın rəsmi blankında möhürlə təsdiqlənmiş sorğu məktubu da tələb olunur.
+
+[ID-04] Məhdudiyyət və uzadılma
+Xəttə müvəqqəti məhdudiyyət qoyularsa, Asan İmza da dayandırılır. Üçillik müddət daxilində məhdudiyyət aradan qalxanda xidmət bərpa olunur. SMS-lə növbəti üç ilə uzadılma yalnız mövcud xidmətin etibarlılıq müddəti bitən abunəçilər üçündür.

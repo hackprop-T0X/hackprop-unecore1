@@ -1,0 +1,20 @@
+[KIN-01] Günlük və aylıq qiymətlər
+Kinon abunəsi gündə 0,40 AZN, ayda 5,99 AZN-dir. Kinon Plus gündə 1 AZN, ayda 15,90 AZN-dir. Plus paketinə Kinon-un 240 TV kanalı ilə yanaşı Viju, Premier və Setanta Sports kimi əlavə xidmətlər daxildir.
+
+[KIN-02] Aylıq Kinon Plus ilə 5 GB
+Aylıq Kinon Plus abunəsinə hədiyyə edilən 5 GB yalnız TV kanallarına baxmaq üçün nəzərdə tutulur. Digər məzmun standart internet paketindən və ya tarifə uyğun olaraq mobil balansdan hesablanır.
+
+[KIN-03] Abunəliyin aktivləşməsi
+Aylıq Kinon üçün *303#, günlük Kinon üçün *120# kodu göstərilir. Aylıq Kinon Plus üçün *800#, günlük Kinon Plus üçün *180# istifadə olunur. Müvafiq açar sözlər üçün qısa nömrə 6606-dır.
+
+[KIN-04] Tətbiqi silmək və abunəni dayandırmaq
+Tətbiqi silməklə abunəlik bitmir. Ləğv edilənədək ödəniş davam edir. Kinon üçün *340# və ya 6606-ya “Stop Kinon”, Kinon Plus üçün *130# və ya 6606-ya “Stop Kinon Plus” göstərilir.
+
+[KIN-05] Viju və Premier
+Aylıq Viju 3,99 AZN-dir. Qoşulma kodu *899#, ləğv kodu *760#-dir. Aylıq Premier 2,99 AZN-dir. Qoşulma kodu *360#, ləğv kodu *720#-dir.
+
+[KIN-06] Setanta Sports + TV
+Aylıq qiymət 10,99 AZN-dir. Qoşulmaq üçün *999# və ya 6660-a “Start TV&Sport ay”, ləğv üçün *872# və ya 6660-a “Stop TV&Sport ay” göstərilir.
+
+[KIN-07] Baxış üçün bağlantı və cihazlar
+Kinon-dan smartfon, Android TV və Smart TV-də istifadə etmək olar. Bağlantı üçün mobil internet və ya Wi-Fi tələb olunur. Paket bitdikdən sonra mobil internetlə baxış zamanı trafik tarifin 1 MB qiymətinə əsasən hesablana bilər.

@@ -1,0 +1,29 @@
+[ESIM-01] Cihazın uyğunluğu
+eSIM telefonda quraşdırılmış rəqəmsal SIM-dir. Cihazda *#06# yığıldıqda EID görünürsə, bu, eSIM dəstəyinə işarədir. Aktivləşdirmədən əvvəl IMEI qeydiyyatını və internet bağlantısını yoxlayın.
+
+[ESIM-02] Mövcud nömrəni eSIM-ə keçirmək
+Keçid azercellim.com, Azercell tətbiqi, müştəri xidmətləri və ya rəsmi diler vasitəsilə mümkündür. Ofisə nömrə sahibi şəxsiyyət vəsiqəsi ilə yaxınlaşır. Mövcud tarif, xidmətlər, dəqiqələr və internet qalığı saxlanılır.
+
+[ESIM-03] iOS və Android
+iOS-da “Parametrlər”, “Mobil rabitə” və “eSIM əlavə et” seçimlərini açın. Android-də “Parametrlər”, “Bağlantılar”, “SIM menecer” və “eSIM əlavə et” vasitəsilə QR kodu oxudun. Quraşdırma internet tələb edir və xaricdə də mümkündür.
+
+[ESIM-04] İşlək QR kodla telefon dəyişmək
+QR kod 12 ay ərzində ən çox 5 dəfə skan edilə bilər. Kodun hələ etibarlı olduğunu və istifadə limitinin qaldığını əvvəlcədən yoxlayın. Bu halda köhnə cihazdakı profili silib kodu yeni cihazda oxutmaq olar.
+
+[ESIM-05] Kod itibsə və ya istifadə limiti bitibsə
+Yeni QR kodu alanadək köhnə cihazdan eSIM-i silməyin. Təsdiq mesajı üçün nömrə aktiv qalmalıdır. Yeni kodu tətbiqdən, azercellim.com/az/duplicate səhifəsindən və ya ofisdən əldə etmək olar. Sonra profili yeni cihaza köçürün.
+
+[ESIM-06] Dublikatın qiymətini dəqiqləşdirmək
+Standart eSIM-ə keçid üçün ilk dublikat pulsuz, sonrakılar 5 AZN göstərilir. QR kodun ayrıca əvəzlənməsində ilk dublikat güzəştinin tətbiqi mənbədə birmənalı deyil. Əməliyyatın növünü dəqiqləşdirin və qiyməti dəstəkdən təsdiqləyin.
+
+[ESIM-07] Profil silinibsə və ya telefon itibsə
+Etibarlı QR kodla silinmiş profili yenidən quraşdırmaq mümkündür. Telefon itibsə və ya oğurlanıbsa, nömrənin dublikatı üçün müştəri xidmətləri mərkəzinə müraciət edin.
+
+[ESIM-08] eSIM-dən fiziki karta qayıtmaq
+Nömrə sahibi şəxsiyyət vəsiqəsi ilə Azercell müştəri xidmətlərinə və ya rəsmi dilerə yaxınlaşır. eSIM-dən fiziki SIM karta qayıdışın qiyməti 5 AZN-dir.
+
+[ESIM-09] Asan İmza ilə eSIM
+Asan İmza nömrəsini fiziki SIM-dən eSIM-ə keçirmək 5 AZN-dir. Köçürmə zamanı nömrə aktiv olmalıdır. Yeni eSIM Asan İmza xidməti üçün də sertifikat mərhələsi tələb olunur.
+
+[ESIM-10] eSIM Asan İmza bloklanıbsa
+eSIM Asan İmza üçün PUK kodu yoxdur. PIN səhvlərinə görə bloklanma zamanı Asan İmza Çağrı Mərkəzinin 1847 nömrəsinə müraciət edilir.

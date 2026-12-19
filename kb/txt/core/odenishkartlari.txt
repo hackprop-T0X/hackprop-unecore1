@@ -1,0 +1,38 @@
+[PAY-01] 1 AZN-dən 19,99 AZN-dək yükləmə
+Fakturasız xəttdə kartın müddəti yükləmə günündən hesablanır. 1–1,99 AZN üçün 1 gün, 2–2,99 AZN üçün 2 gün, 3–4,99 AZN üçün 3 gün, 5–9,99 AZN üçün 5 gün, 10–19,99 AZN üçün 10 gün nəzərdə tutulur.
+
+[PAY-02] 20 AZN və daha böyük məbləğlər
+25–49,99 AZN üçün 25 gün, 50–99,99 AZN üçün 50 gün, 100 AZN və daha çox məbləğ üçün də 50 gün göstərilir. 20–24,99 AZN aralığının müddəti mənbədə yoxdur. Bu aralıq üçün dəstəkdən dəqiqləşdirmə tələb olunur.
+
+[PAY-03] Elektron ödəniş və gözləmə müddəti
+Elektron ödəniş üçün minimum məbləğ 1 AZN-dir. 1 AZN-dən az yükləmə nömrəni aktiv etmir. Onlayn və ya köşk vasitəsilə edilən ödəniş 30 dəqiqə ərzində balansda əks olunur.
+
+[PAY-04] Ödəniş kartından istifadə
+Kartla həm öz nömrənizin, həm də başqa abunəçinin balansını artırmaq olar. Öz nömrəniz üçün 1001-ə zəng edib səsli təlimatı izləmək və ya *101* və ya *131* prefiksindən sonra kartın 13 rəqəmli kodunu və # işarəsini yığmaq mümkündür.
+
+[PAY-05] Rominqdə yükləmə və təsdiq
+Fakturasız xətt üzrə ödəniş kartı ilə balansın artırılması xaricdə də eyni qaydada aparılır. Ödəniş uğurlu olduqda balansı artırılan nömrəyə təsdiq SMS-i göndərilir.
+
+[PAY-06] Kart kodu üç dəfə səhv daxil edildikdə
+13 rəqəmli kod üçün üç cəhd verilir. Üçüncü səhvdən sonra balans artırma xidməti 24 saatlıq bloklanır. Xidməti dərhal bərpa etmək üçün 1001 nömrəsinə boş SMS göndərmək olar. Bir SMS 0,02 AZN-dir.
+
+[PAY-07] Asan İmza ödənişinin təsiri
+Asan İmza xidmətinin aylıq haqqının ödənilməsi nömrənin aktivlik müddətini uzatmır. Xidmətdən istifadə üçün xəttin özü aktiv olmalıdır.
+
+[LINE-01] Tarif yenilənmədikdə
+Tarif ödənilmirsə, xəttin aktivlik müddəti son yüklənən məbləğə əsasən hesablanır. Balansda əvvəldən olan məbləğ bu müddətə əlavə gün qazandırmır. Müddət bitdikdə xətt birtərəfli bağlanır.
+
+[LINE-02] Tarif yeniləndikdə
+Yenilənmə vaxtı balans kifayətdirsə, tarif yenilənir və nömrə tarifin qüvvədə olduğu müddətdə ikitərəfli açıq qalır. Ödəniş kartının verdiyi müddət daha uzundursa, daha uzun müddət əsas götürülür.
+
+[LINE-03] Birtərəfli bağlı xətt
+Balansda pul qalsa belə, xətt birtərəfli bağlana bilər. Gələn zənglər və SMS-lər qəbul edilir. Zəng etmək, SMS göndərmək və internetdən istifadə etmək mümkün olmur. Tarif, internet paketi və digər ödənişli xidmətləri aktivləşdirmək olmur.
+
+[LINE-04] Aktiv statusun bərpası
+Birtərəfli bağlı fakturasız xəttə ən azı 1 AZN yükləməklə aktiv statusu bərpa etmək olar. Yeni məbləğ mövcud balansa əlavə edilir. Növbəti ödənişli əməliyyatdan əvvəl status və balans yenidən yoxlanmalıdır.
+
+[LINE-05] Ödənişsiz 90 gün
+Birtərəfli bağlanma tarixindən sonra 90 gün ərzində ödəniş edilməzsə, nömrə deaktiv olunur. Bu müddət nömrənin birtərəfli bağlandığı gündən hesablanır.
+
+[LINE-06] Statusu harada görmək olar?
+Azercell tətbiqində əsas səhifədən “SIM ayarları” bölməsinə keçərək nömrənin statusunu yoxlamaq olar.

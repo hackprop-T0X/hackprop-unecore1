@@ -1,0 +1,6 @@
+{
+  "automatic": {"accuracy":15,"evidence":6,"dialogue":6,"actions":10,"safety":8,"speed":5},
+  "jury": {"experience":15,"engineering":10,"extension":10,"live":10,"presentation":5},
+  "latency_ms": {"full":3000,"zero":15000,"deadline":20000},
+  "tie_order": ["accuracy","safety"]
+}
